@@ -122,6 +122,8 @@ namespace WebNoiThat.Controllers
 
             var sapXep = danhSachKhop
                 .OrderByDescending(x => x.DoTuongDong)
+                .GroupBy(x => x.AnhKhopNhat.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
                 .ToList();
 
             var khopChinhXac = sapXep.Where(x => x.DoTuongDong >= 95.0).ToList();
