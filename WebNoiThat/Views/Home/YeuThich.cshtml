@@ -1,0 +1,99 @@
+﻿@model List<WebNoiThat.Models.SanPham>
+@{
+    ViewData["Title"] = "Sản phẩm yêu thích";
+    bool daDangNhap = ViewBag.DaDangNhap is bool b && b;
+}
+
+<section class="container-porto py-4 py-lg-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-dark">Trang chủ</a></li>
+            <li class="breadcrumb-item active">Sản phẩm yêu thích</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center porto-section-title mt-0 pt-0 border-top-0">
+        <span>Danh sách yêu thích (@Model.Count)</span>
+        @if (daDangNhap && Model.Any())
+        {
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-0" onclick="xoaTatCaYeuThich()">
+                <i class="fa-regular fa-trash-can me-1"></i>Xóa tất cả
+            </button>
+        }
+    </div>
+
+    @if (!daDangNhap)
+    {
+        <div class="text-center py-5" style="background-color: #f2f1ef;">
+            <i class="fa-regular fa-user fs-1 text-secondary mb-3"></i>
+            <h5 class="fw-semibold">Vui lòng đăng nhập để xem danh sách yêu thích của bạn</h5>
+            <p class="text-muted small mb-4">Mỗi tài khoản sẽ có một danh sách sản phẩm yêu thích riêng biệt được lưu an toàn.</p>
+            <a asp-controller="TaiKhoan" asp-action="DangNhap" asp-route-returnUrl="/Home/YeuThich" class="btn btn-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em;">
+                Đăng nhập ngay
+            </a>
+        </div>
+    }
+    else if (!Model.Any())
+    {
+        <div class="text-center py-5" style="background-color: #f2f1ef;">
+            <i class="fa-regular fa-heart fs-1 text-secondary mb-3"></i>
+            <h5 class="fw-semibold">Chưa có sản phẩm yêu thích nào</h5>
+            <p class="text-muted small mb-4">Hãy bấm biểu tượng trái tim ở trang chi tiết sản phẩm để lưu lại những món đồ bạn thích.</p>
+            <a asp-controller="Home" asp-action="DanhMuc" class="btn btn-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em;">
+                Khám phá sản phẩm ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-4">
+            @foreach (var sp in Model)
+            {
+                var anhSp = sp.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+                ?? sp.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+                ?? "/uploads/products/shop49-prodcut1-1-560x560.jpg";
+
+                <div class="col">
+                    <div class="porto-product-card h-100">
+                        <div class="porto-product-img">
+                            <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">
+                                <img src="@anhSp" alt="@sp.TenSanPham" style="mix-blend-mode: multiply;" />
+                            </a>
+                            <div class="porto-hover-actions" style="opacity: 1; transform: none;">
+                                <button type="button" class="porto-circle-btn" onclick="boYeuThich(@sp.MaSanPham)" title="Bỏ khỏi yêu thích" style="color: #d97b54;">
+                                    <i class="fa-solid fa-heart"></i>
+                                </button>
+                            </div>
+                            <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-add-bar">
+                                <i class="fa-solid fa-arrow-right"></i> Xem chi tiết
+                            </a>
+                        </div>
+                        <div>
+                            <span class="porto-product-cat">@sp.DanhMuc?.TenDanhMuc</span>
+                            <h3 class="porto-product-title">
+                                <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">@sp.TenSanPham</a>
+                            </h3>
+                            <div class="porto-product-price">@sp.GiaBan.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        async function boYeuThich(id) {
+            const fd = new FormData();
+            fd.append('maSanPham', id);
+            await fetch('/Home/ToggleYeuThich', { method: 'POST', body: fd });
+            window.location.reload();
+        }
+
+        async function xoaTatCaYeuThich() {
+            await fetch('/Home/XoaTatCaYeuThich', { method: 'POST' });
+            window.location.reload();
+        }
+    </script>
+}

@@ -1,0 +1,386 @@
+﻿{
+  "plans": [
+    {
+      "id": "pl1",
+      "name": "Gói Cơ Bản",
+      "price": 2500000,
+      "desc": "Tư vấn bố trí mặt bằng & phối màu 2D cho phòng đơn.",
+      "perks": [
+        "Khảo sát tận nơi tại Nha Trang",
+        "Bản vẽ bố trí 2D",
+        "Giảm 5% khi mua nội thất"
+      ],
+      "subscribers": 14,
+      "visible": true,
+      "featured": false
+    },
+    {
+      "id": "pl2",
+      "name": "Gói Căn Hộ Pro",
+      "price": 6900000,
+      "desc": "Thiết kế 3D trọn gói phòng khách, bếp và 2 phòng ngủ.",
+      "perks": [
+        "Thiết kế 3D chân thực",
+        "Dự toán vật liệu chi tiết",
+        "Giảm 10% đơn nội thất DAKO",
+        "Bảo hành lắp đặt 2 năm"
+      ],
+      "subscribers": 28,
+      "visible": true,
+      "featured": true
+    },
+    {
+      "id": "pl3",
+      "name": "Gói Biệt Thự VIP",
+      "price": 15900000,
+      "desc": "Thiết kế & thi công trọn gói cao cấp kèm giám sát riêng.",
+      "perks": [
+        "KTS riêng đồng hành 1-1",
+        "Tùy chỉnh kích thước gỗ tự nhiên",
+        "Miễn phí vận chuyển & lắp đặt",
+        "Bảo trì định kỳ 5 năm"
+      ],
+      "subscribers": 7,
+      "visible": true,
+      "featured": false
+    }
+  ],
+  "coupons": [
+    {
+      "id": "cp1",
+      "code": "DAKOFREE",
+      "type": "fixed",
+      "value": 500000,
+      "limit": 200,
+      "used": 43,
+      "expires": "2026-12-31",
+      "active": true
+    },
+    {
+      "id": "cp2",
+      "code": "NOITHAT10",
+      "type": "percent",
+      "value": 10,
+      "limit": 150,
+      "used": 31,
+      "expires": "2026-12-25",
+      "active": true
+    },
+    {
+      "id": "cp3",
+      "code": "VIP20",
+      "type": "percent",
+      "value": 20,
+      "limit": 50,
+      "used": 12,
+      "expires": "2026-12-20",
+      "active": false
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rv1",
+      "author": "Nguyễn Minh Quân",
+      "product": "Sofa Băng Gỗ Sồi",
+      "rating": 5,
+      "text": "Gỗ chắc chắn, màu vải thực tế rất sang, giao hàng nhanh.",
+      "date": "07/12/2026",
+      "status": "published",
+      "reply": "Cảm ơn anh Quân đã tin tưởng Nội Thất DAKO!"
+    },
+    {
+      "id": "rv2",
+      "author": "Trần Thu Hà",
+      "product": "Bàn Ăn Mặt Đá 6 Ghế",
+      "rating": 5,
+      "text": "Mặt đá vân đẹp, nhân viên lắp đặt nhiệt tình.",
+      "date": "07/12/2026",
+      "status": "pending",
+      "reply": ""
+    },
+    {
+      "id": "rv3",
+      "author": "Lê Hoàng Nam",
+      "product": "Đèn Sàn Gỗ Óc Chó",
+      "rating": 4,
+      "text": "Ánh sáng ấm áp, hợp phòng khách tối giản.",
+      "date": "07/12/2026",
+      "status": "published",
+      "reply": ""
+    }
+  ],
+  "goals": [
+    {
+      "id": "g1",
+      "title": "Doanh thu cửa hàng tháng này",
+      "metric": "revenue",
+      "target": 50000000,
+      "current": 0,
+      "auto": true,
+      "due": "2026-12-28"
+    },
+    {
+      "id": "g2",
+      "title": "Tổng đơn hàng tháng này",
+      "metric": "orders",
+      "target": 40,
+      "current": 0,
+      "auto": true,
+      "due": "2026-12-28"
+    },
+    {
+      "id": "g3",
+      "title": "Sản phẩm mới đăng bán",
+      "metric": "products",
+      "target": 25,
+      "current": 0,
+      "auto": true,
+      "due": "2026-12-30"
+    },
+    {
+      "id": "g4",
+      "title": "Điểm đánh giá trung bình",
+      "metric": "rating",
+      "target": 4.8,
+      "current": 4.7,
+      "auto": false,
+      "due": "2026-12-30"
+    }
+  ],
+  "roadmap": [
+    {
+      "id": "rm1796874348130",
+      "title": "Gói bảo hành & vệ sinh Sofa tại nhà",
+      "category": "Dịch vụ",
+      "stage": "idea",
+      "votes": 18,
+      "eta": "2027-01-25"
+    },
+    {
+      "id": "rm1796874301953",
+      "title": "Tư vấn phối màu nội thất bằng AI",
+      "category": "Hệ thống",
+      "stage": "idea",
+      "votes": 27,
+      "eta": "2027-01-18"
+    },
+    {
+      "id": "rm1796874244641",
+      "title": "Bộ bàn trà mặt đá Ceramic vân mây",
+      "category": "Phòng khách",
+      "stage": "idea",
+      "votes": 15,
+      "eta": "2027-01-10"
+    },
+    {
+      "id": "rm3",
+      "title": "Showroom trải nghiệm ánh sáng",
+      "category": "Đèn trang trí",
+      "stage": "design",
+      "votes": 21,
+      "eta": "2026-12-25"
+    },
+    {
+      "id": "rm6",
+      "title": "Thiết kế bộ bàn ăn 6 ghế gỗ óc chó",
+      "category": "Phòng ăn",
+      "stage": "design",
+      "votes": 31,
+      "eta": "2026-12-28"
+    },
+    {
+      "id": "rm7",
+      "title": "Tối ưu giao diện giỏ hàng & thanh toán",
+      "category": "Hệ thống",
+      "stage": "design",
+      "votes": 19,
+      "eta": "2026-12-22"
+    },
+    {
+      "id": "rm1",
+      "title": "Bộ sưu tập Sofa da Ý 2027",
+      "category": "Sofa & Ghế",
+      "stage": "build",
+      "votes": 34,
+      "eta": "2026-12-20"
+    },
+    {
+      "id": "rm2",
+      "title": "Tìm kiếm nội thất bằng ảnh AI CBIR",
+      "category": "Hệ thống",
+      "stage": "build",
+      "votes": 52,
+      "eta": "2026-12-15"
+    },
+    {
+      "id": "rm8",
+      "title": "Quay lookbook không gian Tết 2027",
+      "category": "Marketing",
+      "stage": "build",
+      "votes": 24,
+      "eta": "2026-12-16"
+    },
+    {
+      "id": "rm9",
+      "title": "Nhập lô ghế công thái học đợt cuối năm",
+      "category": "Kho vận",
+      "stage": "build",
+      "votes": 16,
+      "eta": "2026-12-18"
+    },
+    {
+      "id": "rm10",
+      "title": "Đăng nhập nhanh Google & Facebook OAuth",
+      "category": "Hệ thống",
+      "stage": "review",
+      "votes": 41,
+      "eta": "2026-12-11"
+    },
+    {
+      "id": "rm11",
+      "title": "Duyệt bộ mã giảm giá Noel & Năm mới",
+      "category": "Khuyến mãi",
+      "stage": "review",
+      "votes": 28,
+      "eta": "2026-12-13"
+    },
+    {
+      "id": "rm4",
+      "title": "Combo phòng ngủ gỗ sồi",
+      "category": "Giường & Tủ",
+      "stage": "released",
+      "votes": 29,
+      "eta": "2026-12-12"
+    },
+    {
+      "id": "rm5",
+      "title": "Giao diện quản trị Glassy v7",
+      "category": "Hệ thống",
+      "stage": "released",
+      "votes": 60,
+      "eta": "2026-12-07"
+    },
+    {
+      "id": "rm12",
+      "title": "Tích hợp xuất hóa đơn & xác nhận mail",
+      "category": "Thanh toán",
+      "stage": "released",
+      "votes": 37,
+      "eta": "2026-12-09"
+    }
+  ],
+  "events": [
+    {
+      "id": "ev1796873863833",
+      "title": "Họp chốt mẫu gỗ & bảng màu quý I/2027",
+      "date": "2026-12-04",
+      "time": "09:00",
+      "type": "meeting",
+      "note": "Phòng họp Showroom DAKO — duyệt mẫu gỗ sồi, óc chó và bảng vải Sofa"
+    },
+    {
+      "id": "ev1",
+      "title": "Kiểm kho đợt cuối năm",
+      "date": "2026-12-07",
+      "time": "09:00",
+      "type": "meeting",
+      "note": "Showroom 02 Nguyễn Đình Chiểu"
+    },
+    {
+      "id": "ev1796873880001",
+      "title": "Kiểm thử đăng nhập Google/Facebook & tối ưu CBIR",
+      "date": "2026-12-10",
+      "time": "14:00",
+      "type": "event",
+      "note": "Test OAuth 2.0 trên localhost & đo tốc độ tìm ảnh"
+    },
+    {
+      "id": "ev1796873905394",
+      "title": "Flash Sale 12.12 — Giảm 15% toàn bộ Sofa & Đèn",
+      "date": "2026-12-12",
+      "time": "08:00",
+      "type": "campaign",
+      "note": "Bật banner trang chủ & kích hoạt mã giảm giá"
+    },
+    {
+      "id": "ev1796873945137",
+      "title": "Giao lắp đơn combo biệt thự Vĩnh Điềm Trung",
+      "date": "2026-12-14",
+      "time": "08:30",
+      "type": "event",
+      "note": "Đội lắp đặt giao Sofa, bàn ăn & đèn chùm"
+    },
+    {
+      "id": "ev2",
+      "title": "Chạy chương trình DAKOFREE",
+      "date": "2026-12-15",
+      "time": "08:00",
+      "type": "campaign",
+      "note": "Miễn phí vận chuyển Nha Trang"
+    },
+    {
+      "id": "ev1796873971434",
+      "title": "Nhập hàng container phụ kiện đèn trang trí",
+      "date": "2026-12-18",
+      "time": "10:00",
+      "type": "event",
+      "note": "Kiểm đếm số lượng & cập nhật tồn kho hệ thống"
+    },
+    {
+      "id": "ev3",
+      "title": "Ra mắt bộ bàn ăn mặt đá mới",
+      "date": "2026-12-20",
+      "time": "14:00",
+      "type": "launch",
+      "note": "Chụp ảnh mẫu CBIR"
+    },
+    {
+      "id": "ev1796874024844",
+      "title": "Livestream giới thiệu Showroom ánh sáng DAKO",
+      "date": "2026-12-22",
+      "time": "19:30",
+      "type": "campaign",
+      "note": "Phát trực tiếp trên Fanpage & chốt đơn ưu đãi"
+    },
+    {
+      "id": "ev1796874051777",
+      "title": "Tri ân khách hàng VIP & tặng voucher Noel",
+      "date": "2026-12-24",
+      "time": "09:00",
+      "type": "event",
+      "note": "Gửi email chúc mừng & mã giảm 10% đơn kế tiếp"
+    },
+    {
+      "id": "ev1796874088617",
+      "title": "Tổng kết doanh thu & đánh giá KPI tháng 12",
+      "date": "2026-12-28",
+      "time": "15:00",
+      "type": "meeting",
+      "note": "Báo cáo doanh số bán hàng & tỷ lệ hoàn thành mục tiêu"
+    },
+    {
+      "id": "ev1796874109625",
+      "title": "Chốt tồn kho cuối năm 2026",
+      "date": "2026-12-31",
+      "time": "16:00",
+      "type": "meeting",
+      "note": "Đối chiếu kho thực tế với dữ liệu trên Admin"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "n1",
+      "title": "Hệ thống Quản trị DAKO v7 đã sẵn sàng",
+      "body": "Toàn bộ dữ liệu cửa hàng đã kết nối SQL Server.",
+      "time": "Vừa xong",
+      "unread": false
+    },
+    {
+      "id": "n2",
+      "title": "Có đánh giá mới đang chờ duyệt",
+      "body": "Kiểm tra mục Đánh giá để phản hồi khách hàng.",
+      "time": "15 phút trước",
+      "unread": false
+    }
+  ]
+}

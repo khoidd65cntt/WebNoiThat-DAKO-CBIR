@@ -1,0 +1,116 @@
+﻿@{
+    ViewData["Title"] = "Thanh toán chuyển khoản";
+    string phuongThuc = ViewBag.PhuongThuc as string ?? "BankQR";
+    string maThamChieu = ViewBag.MaThamChieu as string ?? "DK-0000";
+    string sdtNhan = ViewBag.SoDienThoaiNhan as string ?? "";
+    decimal tongTien = ViewBag.TongTien is decimal t ? t : 0;
+
+    bool laMoMo = phuongThuc == "MoMo";
+    string anhQr = phuongThuc switch
+    {
+        "MoMo" => "/uploads/qr-momo-dako.png",
+        "VNPAY" => "/uploads/qr-vnpay-dako.png",
+        _ => "/uploads/qr-dako.png"
+    };
+    string tenPhuongThuc = phuongThuc switch
+    {
+        "MoMo" => "Ví điện tử MoMo",
+        "VNPAY" => "Cổng thanh toán VNPAY-QR",
+        _ => "Chuyển khoản ngân hàng (VietQR - Agribank)"
+    };
+}
+
+<section class="container-porto py-4 py-lg-5">
+    <div class="mx-auto bg-white border p-4 p-lg-5" style="max-width: 920px; border-color: #eceae6 !important;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 mb-4 border-bottom gap-2">
+            <div>
+                <span class="badge bg-dark rounded-0 text-uppercase mb-1" style="letter-spacing: 0.08em;">@tenPhuongThuc</span>
+                <h4 class="fw-bold mb-0">Quét mã để hoàn tất thanh toán</h4>
+            </div>
+            <div class="text-end">
+                <div class="small text-muted">Mã giao dịch</div>
+                <div class="fw-bold fs-5">#@maThamChieu</div>
+            </div>
+        </div>
+
+        <div class="row g-4 align-items-center">
+            <div class="col-md-6 text-center">
+                <div class="p-3 border d-inline-block bg-white" style="border-color: #eceae6 !important;">
+                    <img src="@anhQr" alt="Mã QR Thanh Toán DAKO" class="img-fluid" style="max-width: 340px; width: 100%; height: auto;" />
+                </div>
+                <div class="small text-muted mt-2">
+                    <i class="fa-solid fa-shield-halved me-1 text-success"></i>Mở ứng dụng @(laMoMo ? "Ví MoMo" : "Ngân hàng / VNPAY") để quét mã
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="p-4 border mb-4" style="background: #f8f7f5; border-color: #eceae6 !important;">
+                    <h6 class="fw-bold text-uppercase mb-3 pb-2 border-bottom" style="letter-spacing: 0.06em;">Thông tin thanh toán</h6>
+
+                    @if (laMoMo)
+                    {
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Ví nhận tiền</span>
+                            <span class="fw-semibold text-end">Ví điện tử MoMo</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Chủ tài khoản</span>
+                            <span class="fw-semibold text-end">CONG TY TNHH NOI THAT DAKO</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Ngân hàng</span>
+                            <span class="fw-semibold text-end">Agribank - CN TX Sông Cầu</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Chủ tài khoản</span>
+                            <span class="fw-semibold text-end">CONG TY TNHH NOI THAT DAKO</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2 small">
+                            <span class="text-muted">Số tài khoản</span>
+                            <span class="fw-bold text-danger fs-6">4603220073873</span>
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between align-items-center mb-2 small">
+                        <span class="text-muted">Số tiền cần chuyển</span>
+                        <span class="fw-bold fs-5" style="color: #d97b54;">@tongTien.ToString("N0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top small">
+                        <span class="text-muted">Nội dung chuyển khoản</span>
+                        <span class="badge bg-dark rounded-0 px-2 py-1 fs-6">@maThamChieu @sdtNhan</span>
+                    </div>
+                </div>
+
+                <div class="small text-muted mb-4">
+                    <i class="fa-solid fa-circle-info me-1" style="color: #d97b54;"></i>
+                    Đơn hàng chỉ được tạo và trừ giỏ hàng sau khi bạn bấm xác nhận bên dưới. Nếu quay lại trang chủ lúc này, sản phẩm vẫn được giữ nguyên trong giỏ.
+                </div>
+
+                <form asp-action="XacNhanThanhToan" method="post" id="formXacNhanCk">
+                    <button type="submit" id="btnDaChuyenKhoan" class="btn btn-dark w-100 rounded-0 py-3 text-uppercase fw-semibold" style="font-size: 12.5px; letter-spacing: 0.08em;">
+                        <i class="fa-solid fa-circle-check me-2"></i>Tôi đã hoàn tất chuyển khoản
+                    </button>
+                </form>
+
+                <a asp-controller="Home" asp-action="Index" class="btn btn-link w-100 text-muted small text-decoration-none mt-2">
+                    Chưa thanh toán &rarr; Quay về trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.getElementById('formXacNhanCk')?.addEventListener('submit', function () {
+            const btn = document.getElementById('btnDaChuyenKhoan');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Đang xác nhận giao dịch...';
+            }
+        });
+    </script>
+}

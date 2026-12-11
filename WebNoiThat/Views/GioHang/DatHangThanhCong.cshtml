@@ -1,0 +1,68 @@
+﻿@model WebNoiThat.Models.DonHang
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<section class="container-porto py-5">
+    <div class="mx-auto bg-white border p-4 p-lg-5" style="max-width: 760px; border-color: #eceae6 !important;">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 68px; height: 68px; background: #eef8f0; color: #2e8b57; font-size: 30px;">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="fw-bold mb-2">Đặt hàng thành công!</h3>
+            <p class="text-muted small mb-0">
+                Cảm ơn bạn đã mua sắm tại <strong>Nội Thất DAKO</strong>. Đơn hàng của bạn đã được ghi nhận và đang chờ xác nhận.
+            </p>
+        </div>
+
+        <div class="p-3 mb-4 border" style="background: #f8f7f5; border-color: #eceae6 !important;">
+            <div class="row g-2 small">
+                <div class="col-sm-6"><strong>Mã đơn hàng:</strong> #DK-@(1000 + Model.MaDonHang)</div>
+                <div class="col-sm-6"><strong>Ngày đặt:</strong> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</div>
+                <div class="col-sm-6"><strong>Người nhận:</strong> @Model.TenNguoiNhan</div>
+                <div class="col-sm-6"><strong>Điện thoại:</strong> @Model.SoDienThoaiNhan</div>
+                <div class="col-12"><strong>Địa chỉ giao hàng:</strong> @Model.DiaChiGiaoHang</div>
+                <div class="col-12"><strong>Trạng thái:</strong> <span class="badge bg-warning text-dark rounded-0">@Model.TrangThai</span></div>
+            </div>
+        </div>
+
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered align-middle small mb-0">
+                <thead style="background: #f8f7f5;">
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th class="text-center">SL</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ct in Model.ChiTietDonHangs)
+                    {
+                        <tr>
+                            <td>@(ct.SanPham?.TenSanPham ?? $"Sản phẩm #{ct.MaSanPham}")</td>
+                            <td class="text-center">@ct.SoLuong</td>
+                            <td class="text-end">@ct.DonGia.ToString("N0") đ</td>
+                            <td class="text-end fw-semibold">@((ct.DonGia * ct.SoLuong).ToString("N0")) đ</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3" class="text-end text-uppercase">Tổng cộng</th>
+                        <th class="text-end fs-6" style="color: #d97b54;">@Model.TongTien.ToString("N0") đ</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em;">
+                Về trang chủ
+            </a>
+            <a asp-controller="Home" asp-action="DanhMuc" class="btn btn-outline-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em;">
+                Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,757 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Nội Thất DAKO</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="sticky-top bg-white shadow-sm">
+        <div class="porto-topbar py-2">
+            <div class="container-porto d-flex flex-wrap justify-content-between align-items-center">
+                <div class="d-none d-md-flex align-items-center dropdown">
+                    <a href="#" class="text-dark text-decoration-none dropdown-toggle" id="langDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa-solid fa-globe me-1"></i><span id="currentLang">VNI</span>
+                    </a>
+                    <ul class="dropdown-menu rounded-0 shadow-sm border-0" aria-labelledby="langDropdown" style="min-width: 90px; font-size: 12.5px;">
+                        <li><a class="dropdown-item py-1" href="#" onclick="doiNgonNgu('VNI'); return false;">VNI</a></li>
+                        <li><a class="dropdown-item py-1" href="#" onclick="doiNgonNgu('ENG'); return false;">ENG</a></li>
+                    </ul>
+                </div>
+                <div class="text-center mx-auto mx-md-0">
+                    <span class="me-2">MIỄN PHÍ vận chuyển nội thành Nha Trang cho đơn từ 5.000.000đ với mã <strong>DAKOFREE</strong></span>
+                    <a href="#san-pham-moi" class="badge bg-dark text-white rounded-0 px-2 py-1">XEM THÊM</a>
+                </div>
+                <div class="d-none d-lg-flex align-items-center gap-4">
+                    <a href="tel:0912345678"><i class="fa-solid fa-phone me-1"></i>0912 345 678</a>
+                    <a href="/Admin/Dashboard" class="fw-semibold">Quản trị</a>
+                    <a href="#footer">Showroom</a>
+                    <a href="#footer">Giới thiệu</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="py-3">
+            <div class="container-porto">
+                <div class="row align-items-center g-3">
+                    <div class="col-12 col-lg-4 order-2 order-lg-1">
+                        <form asp-controller="Home" asp-action="Index" method="get" class="porto-search">
+                            <input type="text" name="tuKhoa" value="@ViewBag.TuKhoa" placeholder="Tìm kiếm sản phẩm..." autocomplete="off" />
+                            <button type="button" class="btn-icon" data-bs-toggle="modal" data-bs-target="#modalTimAnh" title="Tìm kiếm bằng hình ảnh AI">
+                                <i class="fa-solid fa-camera" style="color: #d97b54;"></i>
+                            </button>
+                            <button type="submit" class="btn-icon" title="Tìm kiếm">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-6 col-lg-4 text-start text-lg-center order-1 order-lg-2">
+                        <a class="porto-logo text-decoration-none" asp-controller="Home" asp-action="Index">
+                            DAKO.
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-lg-4 d-flex justify-content-end align-items-center gap-3 gap-xl-4 order-1 order-lg-3">
+                        <a asp-controller="Home" asp-action="YeuThich" class="porto-action d-none d-sm-inline-flex">
+                            <i class="fa-regular fa-heart"></i>
+                            <span>Yêu thích</span>
+                        </a>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="dropdown">
+                                <a href="#" class="porto-action dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-regular fa-user"></i>
+                                    <span class="d-none d-md-inline">@User.Identity.Name</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end rounded-0 shadow-sm border-0" style="font-size: 13px;">
+                                    <li><a class="dropdown-item py-2" asp-controller="TaiKhoan" asp-action="HoSo" asp-route-tab="thong-tin"><i class="fa-regular fa-user me-2"></i>Thông tin cá nhân</a></li>
+                                    @if (!User.IsInRole("QuanTri"))
+                                    {
+                                        <li><a class="dropdown-item py-2" asp-controller="TaiKhoan" asp-action="HoSo" asp-route-tab="don-hang"><i class="fa-solid fa-box-open me-2"></i>Lịch sử đặt hàng</a></li>
+                                        <li><a class="dropdown-item py-2" asp-controller="TaiKhoan" asp-action="HoSo" asp-route-tab="danh-gia"><i class="fa-regular fa-star me-2"></i>Đánh giá của tôi</a></li>
+                                    }
+                                    <li><a class="dropdown-item py-2" asp-controller="TaiKhoan" asp-action="HoSo" asp-route-tab="mat-khau"><i class="fa-solid fa-lock me-2"></i>Đổi mật khẩu</a></li>
+                                    @if (User.IsInRole("QuanTri"))
+                                    {
+                                        <li><hr class="dropdown-divider my-1" /></li>
+                                        <li><a class="dropdown-item py-2" href="/Admin/Dashboard"><i class="fa-solid fa-gauge me-2"></i>Trang quản trị</a></li>
+                                    }
+                                    <li><hr class="dropdown-divider my-1" /></li>
+                                    <li><a class="dropdown-item py-2 text-danger" asp-controller="TaiKhoan" asp-action="DangXuat"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất</a></li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="TaiKhoan" asp-action="DangNhap" class="porto-action">
+                                <i class="fa-regular fa-user"></i>
+                                <span class="d-none d-md-inline">Tài khoản</span>
+                            </a>
+                        }
+                        <span class="porto-divider d-none d-lg-inline-block"></span>
+                        <a asp-controller="GioHang" asp-action="Index" class="porto-action position-relative">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            <span id="headerCartCount" class="porto-badge">0</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @{
+            int? dmActive = ViewBag.MaDanhMuc as int?;
+            string? actionHienTai = ViewContext.RouteData.Values["action"]?.ToString();
+        }
+        <nav class="porto-nav d-none d-lg-block position-relative">
+            <div class="container-porto d-flex justify-content-center align-items-center gap-5">
+                <a asp-controller="Home" asp-action="Index" class="porto-nav-link @(dmActive == null && actionHienTai == "Index" ? "active" : "")">Trang chủ</a>
+
+                <div class="mega-item">
+                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" class="porto-nav-link @(dmActive == 1 ? "active" : "")">
+                        Sofa &amp; Ghế <i class="fa-solid fa-chevron-down ms-1" style="font-size: 9px;"></i>
+                    </a>
+                    <div class="mega-dropdown">
+                        <div class="container-porto py-4">
+                            <div class="row g-4">
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">PHÒNG KHÁCH</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1">Tất cả Phòng khách</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Sofa">Sofa băng &amp; Sofa góc</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Ghế">Ghế thư giãn</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Bàn trà">Bàn trà phòng khách</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Đôn">Ghế đôn &amp; Băng chờ</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">CHẤT LIỆU</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Da">Sofa da thật</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Vải">Sofa vải nỉ</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Gỗ">Ghế gỗ sồi tự nhiên</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Nhung">Sofa nhung cao cấp</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">VĂN PHÒNG</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1">Tất cả Văn phòng</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Bàn làm việc">Bàn làm việc</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Ghế văn phòng">Ghế văn phòng</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-tuKhoa="Kệ">Kệ sách &amp; Tủ hồ sơ</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" class="mega-btn mb-2">
+                                        <span>NỘI THẤT MỚI</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-sapXep="gia_giam" class="mega-btn mb-2">
+                                        <span>BÁN CHẠY NHẤT</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" asp-route-sapXep="gia_tang" class="mega-btn sale">
+                                        <span>ĐANG GIẢM GIÁ</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                </div>
+                                <div class="col-lg-4">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" class="d-block text-decoration-none">
+                                        <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80" class="w-100 mb-2" style="aspect-ratio: 16 / 10; object-fit: cover;" alt="Sofa" />
+                                    </a>
+                                    <div class="small text-muted mb-1">Khám phá bộ sưu tập Sofa &amp; Ghế gỗ hiện đại</div>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1" class="mega-shop-link">MUA NGAY &rsaquo;</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mega-item">
+                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" class="porto-nav-link @(dmActive == 2 ? "active" : "")">
+                        Bàn ăn &amp; Ghế ăn <i class="fa-solid fa-chevron-down ms-1" style="font-size: 9px;"></i>
+                    </a>
+                    <div class="mega-dropdown">
+                        <div class="container-porto py-4">
+                            <div class="row g-4">
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">PHÒNG ĂN</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2">Tất cả Bàn &amp; Ghế ăn</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" asp-route-tuKhoa="Bàn ăn">Bộ bàn ăn 4 - 6 ghế</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" asp-route-tuKhoa="Mặt đá">Bàn ăn mặt đá</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" asp-route-tuKhoa="Ghế ăn">Ghế ăn bọc da</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">NỘI THẤT BẾP</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2">Tất cả Nội thất bếp</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" asp-route-tuKhoa="Bar">Ghế quầy bar</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" asp-route-tuKhoa="Tủ rượu">Tủ rượu &amp; Tủ ly</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" asp-route-tuKhoa="Đảo bếp">Bàn đảo bếp</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" class="mega-btn mb-2">
+                                        <span>MẪU MỚI NHẤT</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" asp-route-sapXep="gia_tang" class="mega-btn sale">
+                                        <span>ĐANG GIẢM GIÁ</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                </div>
+                                <div class="col-lg-3">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" asp-route-tuKhoa="Bàn ăn" class="d-block text-decoration-none">
+                                        <div class="position-relative mb-2">
+                                            <span class="badge bg-success rounded-0 position-absolute top-0 start-0 m-2" style="font-size: 10px;">HOT</span>
+                                            <img src="https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=600&q=80" class="w-100" style="aspect-ratio: 4 / 3; object-fit: cover;" alt="Bàn ăn gỗ sồi" />
+                                        </div>
+                                        <div class="text-uppercase text-muted" style="font-size: 10px;">PHÒNG ĂN</div>
+                                        <div class="fw-semibold text-dark small">Bộ Bàn Ăn Gỗ Sồi 6 Ghế</div>
+                                    </a>
+                                </div>
+                                <div class="col-lg-3">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2" asp-route-tuKhoa="Ghế ăn" class="d-block text-decoration-none">
+                                        <div class="position-relative mb-2">
+                                            <span class="badge bg-success rounded-0 position-absolute top-0 start-0 m-2" style="font-size: 10px;">HOT</span>
+                                            <img src="https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=600&q=80" class="w-100" style="aspect-ratio: 4 / 3; object-fit: cover;" alt="Ghế ăn hiện đại" />
+                                        </div>
+                                        <div class="text-uppercase text-muted" style="font-size: 10px;">PHÒNG ĂN</div>
+                                        <div class="fw-semibold text-dark small">Ghế Ăn Bọc Da Tối Giản</div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mega-item">
+                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" class="porto-nav-link @(dmActive == 3 ? "active" : "")">
+                        Giường &amp; Tủ <i class="fa-solid fa-chevron-down ms-1" style="font-size: 9px;"></i>
+                    </a>
+                    <div class="mega-dropdown">
+                        <div class="container-porto py-4">
+                            <div class="row g-4">
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">PHÒNG NGỦ</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3">Tất cả Giường &amp; Tủ</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" asp-route-tuKhoa="Giường">Giường ngủ gỗ</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" asp-route-tuKhoa="Tủ">Tủ quần áo</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" asp-route-tuKhoa="Tab">Tab đầu giường</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" asp-route-tuKhoa="Bàn trang điểm">Bàn trang điểm</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">PHỤ KIỆN NGỦ</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3">Tất cả Phụ kiện</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" asp-route-tuKhoa="Nệm">Nệm cao cấp</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" asp-route-tuKhoa="Chăn">Chăn ga gối</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" asp-route-tuKhoa="Gương">Gương toàn thân</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" class="mega-btn mb-2">
+                                        <span>MẪU MỚI NHẤT</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" asp-route-sapXep="gia_giam" class="mega-btn mb-2">
+                                        <span>BÁN CHẠY NHẤT</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" asp-route-sapXep="gia_tang" class="mega-btn sale">
+                                        <span>ĐANG GIẢM GIÁ</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                </div>
+                                <div class="col-lg-2"></div>
+                                <div class="col-lg-4">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" class="d-flex flex-column justify-content-center align-items-center text-white text-decoration-none mb-2 px-4 py-4" style="background: linear-gradient(135deg, #e58359, #d96b43); aspect-ratio: 16 / 10;">
+                                        <span class="bg-white text-dark fw-bold px-3 py-1 mb-2 small" style="letter-spacing: 0.08em;">COMBO PHÒNG NGỦ</span>
+                                        <div class="d-flex align-items-baseline gap-2">
+                                            <span class="small">GIẢM ĐẾN</span>
+                                            <span class="display-5 fw-bold lh-1">50%</span>
+                                        </div>
+                                    </a>
+                                    <div class="small text-muted mb-1">Giảm đến 50% — Bộ sưu tập Giường &amp; Tủ 2026</div>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3" class="mega-shop-link">MUA NGAY &rsaquo;</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mega-item">
+                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" class="porto-nav-link @(dmActive == 4 ? "active" : "")">
+                        Đèn trang trí <i class="fa-solid fa-chevron-down ms-1" style="font-size: 9px;"></i>
+                    </a>
+                    <div class="mega-dropdown">
+                        <div class="container-porto py-4">
+                            <div class="row g-4">
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">ĐÈN TRẦN</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4">Tất cả Đèn trần</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" asp-route-tuKhoa="Đèn chùm">Đèn chùm phòng khách</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" asp-route-tuKhoa="Đèn thả">Đèn thả bàn ăn</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" asp-route-tuKhoa="Ốp trần">Đèn ốp trần hiện đại</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">ĐÈN BÀN &amp; SÀN</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4">Tất cả Đèn bàn</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" asp-route-tuKhoa="Đèn ngủ">Đèn ngủ đầu giường</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" asp-route-tuKhoa="Đèn sàn">Đèn sàn đứng</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" asp-route-tuKhoa="Đèn tường">Đèn gắn tường</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">CHIẾU SÁNG NGOÀI TRỜI</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4">Tất cả Đèn ngoài trời</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" asp-route-tuKhoa="Sân vườn">Đèn sân vườn</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" asp-route-tuKhoa="Ban công">Đèn ban công</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" class="mega-btn mb-2">
+                                        <span>ĐÈN MỚI VỀ</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" asp-route-sapXep="gia_giam" class="mega-btn mb-2">
+                                        <span>BÁN CHẠY NHẤT</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" asp-route-sapXep="gia_tang" class="mega-btn sale">
+                                        <span>ĐANG GIẢM GIÁ</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                </div>
+                                <div class="col-lg-4">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" class="d-block text-decoration-none">
+                                        <img src="https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80" class="w-100 mb-2" style="aspect-ratio: 16 / 10; object-fit: cover;" alt="Đèn trang trí" />
+                                    </a>
+                                    <div class="small text-muted mb-1">Bộ sưu tập Đèn trang trí bán chạy nhất</div>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4" class="mega-shop-link">MUA NGAY &rsaquo;</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mega-item">
+                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" class="porto-nav-link @(dmActive == 5 ? "active" : "")">
+                        Đồ trang trí <i class="fa-solid fa-chevron-down ms-1" style="font-size: 9px;"></i>
+                    </a>
+                    <div class="mega-dropdown">
+                        <div class="container-porto py-4">
+                            <div class="row g-4">
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">DECOR NỘI THẤT</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5">Tất cả Đồ trang trí</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" asp-route-tuKhoa="Bình">Bình hoa &amp; Lọ gốm</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" asp-route-tuKhoa="Tranh">Tranh treo tường</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" asp-route-tuKhoa="Đồng hồ">Đồng hồ trang trí</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">GỐI &amp; THẢM</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5">Tất cả Gối &amp; Thảm</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" asp-route-tuKhoa="Gối">Gối tựa sofa</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" asp-route-tuKhoa="Thảm">Thảm trải sàn</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" asp-route-tuKhoa="Chăn">Chăn phủ trang trí</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <h6 class="mega-title">CÂY &amp; NGOẠI THẤT</h6>
+                                    <ul class="list-unstyled mega-list">
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5">Tất cả Cây cảnh</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" asp-route-tuKhoa="Chậu">Chậu cây trang trí</a></li>
+                                        <li><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" asp-route-tuKhoa="Ban công">Ghế ban công</a></li>
+                                    </ul>
+                                </div>
+                                <div class="col-lg-2">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" class="mega-btn mb-2">
+                                        <span>DECOR MỚI VỀ</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" asp-route-sapXep="gia_giam" class="mega-btn mb-2">
+                                        <span>BÁN CHẠY NHẤT</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" asp-route-sapXep="gia_tang" class="mega-btn sale">
+                                        <span>ĐANG GIẢM GIÁ</span><i class="fa-solid fa-chevron-right"></i>
+                                    </a>
+                                </div>
+                                <div class="col-lg-4">
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" class="d-block text-decoration-none">
+                                        <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80" class="w-100 mb-2" style="aspect-ratio: 16 / 10; object-fit: cover;" alt="Đồ trang trí" />
+                                    </a>
+                                    <div class="small text-muted mb-1">Điểm nhấn nghệ thuật cho không gian sống</div>
+                                    <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5" class="mega-shop-link">MUA NGAY &rsaquo;</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a asp-controller="Home" asp-action="DanhMuc" asp-route-sapXep="gia_tang" class="porto-nav-link sale-link">Giảm giá</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer id="footer" class="porto-footer">
+        <div class="container-porto">
+            <div class="row g-4 pb-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="porto-logo mb-3" style="font-size: 1.65rem;">DAKO<span>.</span></div>
+                    <ul class="list-unstyled mb-3">
+                        <li class="mb-2"><a href="mailto:lienhe@noithatdako.vn">lienhe@noithatdako.vn</a></li>
+                        <li class="mb-2"><a href="tel:0912345678">(0258) 388-9999</a></li>
+                        <li class="mb-2">02 Nguyễn Đình Chiểu, Nha Trang, Khánh Hòa</li>
+                    </ul>
+                    <div class="d-flex gap-3 fs-5">
+                        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h6>DAKO</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#">Về chúng tôi</a></li>
+                        <li class="mb-2"><a href="#">Hệ thống Showroom</a></li>
+                        <li class="mb-2"><a href="#">Liên hệ</a></li>
+                        <li class="mb-2"><a href="#">Cẩm nang nội thất</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h6>Danh mục</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="1">Sofa &amp; Ghế</a></li>
+                        <li class="mb-2"><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="2">Bàn ăn &amp; Ghế ăn</a></li>
+                        <li class="mb-2"><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="3">Giường &amp; Tủ</a></li>
+                        <li class="mb-2"><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="4">Đèn trang trí</a></li>
+                        <li class="mb-2"><a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="5">Đồ trang trí</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-md-6 col-lg-2">
+                    <h6>Hỗ trợ</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#">Câu hỏi thường gặp</a></li>
+                        <li class="mb-2"><a asp-controller="TaiKhoan" asp-action="DangNhap">Đăng nhập / Đăng ký</a></li>
+                        <li class="mb-2"><a href="#">Tra cứu đơn hàng</a></li>
+                        <li class="mb-2"><a href="#">Vận chuyển &amp; Đổi trả</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <h6>Đăng ký nhận tin</h6>
+                    <form id="formNhanTin" class="d-flex mb-2">
+                        <input type="email" id="emailNhanTin" name="email" class="form-control newsletter-input" placeholder="Nhập địa chỉ E-mail" required />
+                        <button type="submit" id="btnDangKyTin" class="btn btn-dark newsletter-btn">
+                            Đăng ký <i class="fa-solid fa-angle-right ms-2"></i>
+                        </button>
+                    </form>
+                    <div id="thongBaoNhanTin" class="small mb-2 d-none"></div>
+                    <p class="small text-muted mb-0">
+                        Bằng việc đăng ký, bạn đồng ý với <a href="#" class="text-decoration-underline">Điều khoản</a> và <a href="#" class="text-decoration-underline">Chính sách bảo mật</a>.
+                    </p>
+                </div>
+            </div>
+
+            <hr style="border-color: #d7d2ca; opacity: 1;" />
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center pt-2 gap-3">
+                <span class="small text-muted">Nội Thất DAKO eCommerce. &copy; 2026. All Rights Reserved</span>
+                <div>
+                    <span class="payment-pill">VISA</span>
+                    <span class="payment-pill">MASTERCARD</span>
+                    <span class="payment-pill">MOMO</span>
+                    <span class="payment-pill">VNPAY</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="modalTimAnh" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-0 border-0 shadow-lg">
+                <div class="modal-header border-bottom" style="background: #f8f7f5;">
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">
+                            <i class="fa-solid fa-camera me-2" style="color: #d97b54;"></i>Tìm kiếm sản phẩm bằng hình ảnh
+                        </h5>
+                        <small class="text-muted">So khớp hình dáng, bố cục &amp; màu sắc nội thất DAKO</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-controller="TimKiemAnh" asp-action="KetQua" method="post" enctype="multipart/form-data">
+                    <div class="modal-body p-4">
+                        <label for="inputAnhTruyVan" id="dropZoneTimAnh" class="d-block p-4 text-center rounded-0 mb-3" style="border: 2px dashed #d4cfc7; background: #faf9f7; cursor: pointer; transition: all 0.2s;">
+                            <i class="fa-solid fa-cloud-arrow-up fs-2 mb-2 d-block" style="color: #d97b54;"></i>
+                            <div class="fw-semibold text-dark mb-1">Kéo thả ảnh, dán hoặc bấm để chọn</div>
+                            <div class="small text-muted">Hỗ trợ JPG, PNG, WebP (tối đa 10MB)</div>
+                            <input type="file" name="anhTruyVan" id="inputAnhTruyVan" class="d-none" accept="image/*" required />
+                        </label>
+                        <div id="previewBoxTimAnh" class="d-none text-center p-3 border" style="background: #f8f7f5; border-color: #e7e7e7 !important;">
+                            <img id="previewAnh" src="#" alt="Xem trước" style="max-height: 210px; max-width: 100%; object-fit: contain;" />
+                            <div id="tenFileTimAnh" class="small text-muted mt-2"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top" style="background: #f8f7f5;">
+                        <button type="button" class="btn btn-outline-secondary rounded-0 px-3" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" id="btnSubmitTimAnh" class="btn btn-dark rounded-0 px-4 fw-semibold" style="font-size: 12.5px; letter-spacing: 0.06em;">
+                            <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Tìm sản phẩm tương đồng
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/site.js?v=@DateTime.Now.Ticks"></script>
+    <script>
+        const tuDien = {
+            "MIỄN PHÍ vận chuyển nội thành Nha Trang cho đơn từ 5.000.000đ với mã": "FREE shipping in Nha Trang for orders over 5,000,000đ with code",
+            "XEM THÊM": "LEARN MORE",
+            "Quản trị": "Admin",
+            "Showroom": "Showrooms",
+            "Giới thiệu": "About Us",
+            "Tìm kiếm sản phẩm...": "Search for products...",
+            "Yêu thích": "Wishlist",
+            "Tài khoản": "Account",
+            "Trang chủ": "Home",
+            "Cửa hàng": "Shop",
+            "Tất cả sản phẩm": "All Products",
+            "Không tìm thấy sản phẩm nào phù hợp với lựa chọn của bạn.": "No products were found matching your selection.",
+            "Sofa & Ghế": "Sofas & Chairs",
+            "Bàn ăn & Ghế ăn": "Dining Tables & Chairs",
+            "Giường & Tủ": "Beds & Wardrobes",
+            "Đèn trang trí": "Lighting",
+            "Đồ trang trí": "Decor",
+            "Giảm giá": "On Sale",
+            "HÀNG MỚI VỀ": "NEW ARRIVALS",
+            "Giảm đến": "Up to",
+            "GIẢM ĐẾN": "UP TO",
+            "Miễn phí vận chuyển": "Free shipping",
+            "đơn từ 5 triệu": "orders over 5M",
+            "Mua ngay": "Shop Now",
+            "BỘ SƯU TẬP SOFA": "SOFA COLLECTION",
+            "Sofa Phòng Khách Hiện Đại": "Modern Living Room Sofa",
+            "Khám phá ngay ›": "Explore Now ›",
+            "Xu hướng mới": "Top Trendy",
+            "Ý TƯỞNG TRANG TRÍ NỘI THẤT": "DECOR FRESH IDEAS",
+            "Xem bộ sưu tập": "View Collection",
+            "THIẾT KẾ TỐI GIẢN": "CLEAN DESIGN",
+            "CHẤT LƯỢNG CAO": "BEST QUALITY",
+            "SẢN PHẨM BÁN CHẠY": "BEST SELLERS",
+            "Xem ngay": "Shop Now",
+            "Sản phẩm mới về": "New Arrivals",
+            "Xem tất cả": "View All",
+            "Chưa có sản phẩm trong danh mục này": "No products in this category",
+            "Khi thêm sản phẩm từ trang Quản trị (Admin), lưới 4 cột chuẩn Porto 49 sẽ hiển thị tự động tại đây.": "When you add products from Admin, the 4-column grid will appear here automatically.",
+            "Mới": "New",
+            "Xem chi tiết": "View Details",
+            "Mua sắm theo danh mục": "Shop By Category",
+            "Thương hiệu nổi bật": "Shop By Brand",
+            "Bộ sưu tập không gian": "Shop By Collection",
+            "PHÒNG KHÁCH HIỆN ĐẠI": "MODERN LIVING ROOM",
+            "Không gian sống tối giản & ấm cúng": "Minimalist & Cozy Living Space",
+            "Khám phá những thiết kế nội thất tinh tế, hài hòa giữa công năng và thẩm mỹ giúp nâng tầm không gian sống của gia đình bạn.": "Discover refined furniture designs that balance function and aesthetics to elevate your living space.",
+            "Theo dõi chúng tôi": "Follow Us",
+            "Về chúng tôi": "About Us",
+            "Hệ thống Showroom": "Showrooms",
+            "Liên hệ": "Contact Us",
+            "Cẩm nang nội thất": "Interior Blog",
+            "Danh mục": "Categories",
+            "Hỗ trợ": "Support",
+            "Câu hỏi thường gặp": "Help & FAQs",
+            "Đăng nhập / Đăng ký": "Login / Register",
+            "Tra cứu đơn hàng": "Track Your Order",
+            "Vận chuyển & Đổi trả": "Shipping & Returns",
+            "Đăng ký nhận tin": "Join Our Mailing List",
+            "Nhập địa chỉ E-mail": "Enter your E-mail",
+            "Đăng ký": "Subscribe",
+            "Tìm kiếm sản phẩm bằng hình ảnh": "Search Products by Image",
+            "Kéo thả ảnh, dán (Ctrl + V) hoặc bấm để chọn": "Drag and drop, paste (Ctrl + V) or click to choose",
+            "Đóng": "Close",
+            "Tìm sản phẩm tương đồng": "Find Similar Products"
+        };
+
+        function apDungNgonNgu(lang) {
+            const langLabel = document.getElementById('currentLang');
+            if (langLabel) langLabel.textContent = lang;
+
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while (node = walker.nextNode()) {
+                if (node._viText === undefined) {
+                    node._viText = node.nodeValue;
+                }
+                const goc = node._viText.trim();
+                if (tuDien[goc]) {
+                    node.nodeValue = lang === 'ENG'
+                        ? node._viText.replace(goc, tuDien[goc])
+                        : node._viText;
+                }
+            }
+
+            document.querySelectorAll('input[placeholder]').forEach(el => {
+                if (el.dataset.viPlaceholder === undefined) {
+                    el.dataset.viPlaceholder = el.placeholder;
+                }
+                const goc = el.dataset.viPlaceholder.trim();
+                if (tuDien[goc]) {
+                    el.placeholder = lang === 'ENG' ? tuDien[goc] : el.dataset.viPlaceholder;
+                }
+            });
+        }
+
+        function doiNgonNgu(lang) {
+            localStorage.setItem('dako_lang', lang);
+            apDungNgonNgu(lang);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const savedLang = localStorage.getItem('dako_lang') || 'VNI';
+            if (savedLang === 'ENG') {
+                apDungNgonNgu('ENG');
+            }
+
+            fetch('/GioHang/TomTat')
+                .then(r => r.json())
+                .then(d => {
+                    const elCount = document.getElementById('headerCartCount');
+                    const elTotal = document.getElementById('headerCartTotal');
+                    if (elCount) elCount.textContent = d.tongSoLuong ?? 0;
+                    if (elTotal) elTotal.textContent = new Intl.NumberFormat('vi-VN').format(Math.round(d.tongTien || 0)) + 'đ';
+                })
+                .catch(() => { });
+        });
+
+        const modalTimAnh = document.getElementById('modalTimAnh');
+        const inputAnh = document.getElementById('inputAnhTruyVan');
+        const dropZone = document.getElementById('dropZoneTimAnh');
+
+        function ganFileTimAnh(file) {
+            if (!file || !inputAnh) return;
+            if (!file.type.startsWith('image/')) return;
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            inputAnh.files = dt.files;
+
+            const previewBox = document.getElementById('previewBoxTimAnh');
+            const preview = document.getElementById('previewAnh');
+            const tenFile = document.getElementById('tenFileTimAnh');
+            preview.src = URL.createObjectURL(file);
+            if (tenFile) tenFile.textContent = file.name || 'anh-dan-tu-clipboard.png';
+            previewBox?.classList.remove('d-none');
+        }
+
+        inputAnh?.addEventListener('change', function (e) {
+            if (e.target.files && e.target.files[0]) {
+                ganFileTimAnh(e.target.files[0]);
+            }
+        });
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            modalTimAnh?.addEventListener(evt, function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (dropZone) {
+                    dropZone.style.borderColor = '#d97b54';
+                    dropZone.style.background = '#fff6f2';
+                }
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evt => {
+            modalTimAnh?.addEventListener(evt, function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (dropZone) {
+                    dropZone.style.borderColor = '#d4cfc7';
+                    dropZone.style.background = '#faf9f7';
+                }
+            });
+        });
+
+        modalTimAnh?.addEventListener('drop', function (e) {
+            const files = e.dataTransfer?.files;
+            if (files && files.length > 0) {
+                ganFileTimAnh(files[0]);
+            }
+        });
+
+        document.addEventListener('paste', function (e) {
+            if (!modalTimAnh || !modalTimAnh.classList.contains('show')) return;
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.startsWith('image/')) {
+                    const blob = items[i].getAsFile();
+                    if (blob) {
+                        const ext = blob.type.split('/')[1] || 'png';
+                        const file = new File([blob], `clipboard-${Date.now()}.${ext}`, { type: blob.type });
+                        ganFileTimAnh(file);
+                        e.preventDefault();
+                        break;
+                    }
+                }
+            }
+        });
+
+        document.querySelector('#modalTimAnh form')?.addEventListener('submit', function () {
+            const btn = document.getElementById('btnSubmitTimAnh');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Đang phân tích...';
+            }
+        });
+
+        document.getElementById('formNhanTin')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const input = document.getElementById('emailNhanTin');
+            const btn = document.getElementById('btnDangKyTin');
+            const thongBao = document.getElementById('thongBaoNhanTin');
+
+            btn.disabled = true;
+            btn.innerHTML = 'Đang gửi...';
+            thongBao.className = 'small mb-2 d-none';
+
+            try {
+                const formData = new FormData();
+                formData.append('email', input.value);
+
+                const res = await fetch('/Home/DangKyNhanTin', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                thongBao.textContent = data.message;
+                thongBao.className = data.success
+                    ? 'small mb-2 text-success fw-semibold'
+                    : 'small mb-2 text-danger fw-semibold';
+
+                if (data.success) {
+                    input.value = '';
+                }
+            } catch (err) {
+                thongBao.textContent = 'Có lỗi kết nối máy chủ.';
+                thongBao.className = 'small mb-2 text-danger fw-semibold';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Đăng ký <i class="fa-solid fa-angle-right ms-2"></i>';
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

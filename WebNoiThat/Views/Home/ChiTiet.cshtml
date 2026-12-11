@@ -1,0 +1,1047 @@
+﻿@model WebNoiThat.Models.SanPham
+@{
+    ViewData["Title"] = Model.TenSanPham;
+    var danhSachAnh = Model.HinhAnhSanPhams.ToList();
+    var anhDauTien = danhSachAnh.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+        ?? danhSachAnh.FirstOrDefault()?.DuongDanAnh
+        ?? "/uploads/products/shop49-prodcut1-1-560x560.jpg";
+    var spLienQuan = ViewBag.SanPhamLienQuan as List<WebNoiThat.Models.SanPham> ?? new List<WebNoiThat.Models.SanPham>();
+    bool daYeuThich = ViewBag.DaYeuThich is bool b && b;
+    int luotYeuThich = ViewBag.LuotYeuThich is int c ? c : 0;
+
+    var danhGias = ViewBag.DanhGias as List<WebNoiThat.Models.DanhGia> ?? new List<WebNoiThat.Models.DanhGia>();
+    double diemTrungBinh = ViewBag.DiemTrungBinh is double dtb ? dtb : 0.0;
+    int soSaoLamTron = (int)Math.Round(diemTrungBinh);
+
+    var dsMau = string.IsNullOrWhiteSpace(Model.MauSac)
+        ? new List<string> { "Nâu gỗ", "Đen", "Be kem" }
+        : Model.MauSac.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+    var dsKichThuoc = string.IsNullOrWhiteSpace(Model.KichThuoc)
+        ? new List<string> { "Tiêu chuẩn" }
+        : Model.KichThuoc.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+    string LayMaMau(string tenMau)
+    {
+        var m = tenMau.ToLower();
+        if (m.Contains("đen")) return "#222529";
+        if (m.Contains("trắng")) return "#ffffff";
+        if (m.Contains("nâu") || m.Contains("gỗ")) return "#8b5a2b";
+        if (m.Contains("be") || m.Contains("kem")) return "#e6dccf";
+        if (m.Contains("xám")) return "#8c929a";
+        if (m.Contains("xanh")) return "#2b5b84";
+        if (m.Contains("vàng")) return "#d4a64a";
+        if (m.Contains("đỏ")) return "#b93b3b";
+        return "#c2b8aa";
+    }
+}
+
+<style>
+    .detail-gallery-main {
+        height: 460px;
+        background-color: #f8f7f5;
+        padding: 24px;
+        border: 1px solid #eceae6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+
+        .detail-gallery-main img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+    .variant-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #222529;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .color-option-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px;
+        border: 1px solid #ddd9d2;
+        background: #ffffff;
+        color: #222529;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .color-option-btn:hover,
+        .color-option-btn.active {
+            border-color: #222529;
+            background: #f8f7f5;
+            font-weight: 600;
+        }
+
+    .color-option-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        display: inline-block;
+    }
+
+    .size-option-btn {
+        padding: 8px 16px;
+        border: 1px solid #ddd9d2;
+        background: #ffffff;
+        color: #222529;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .size-option-btn:hover {
+            border-color: #222529;
+        }
+
+        .size-option-btn.active {
+            background: #222529;
+            color: #ffffff;
+            border-color: #222529;
+        }
+
+    .qty-stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #d7d2ca;
+        height: 46px;
+        background: #ffffff;
+    }
+
+        .qty-stepper button {
+            width: 38px;
+            height: 100%;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 600;
+            color: #222529;
+            cursor: pointer;
+        }
+
+            .qty-stepper button:hover {
+                background: #f2f1ef;
+            }
+
+        .qty-stepper input {
+            width: 52px;
+            height: 100%;
+            border: none;
+            border-left: 1px solid #eceae6;
+            border-right: 1px solid #eceae6;
+            text-align: center;
+            font-weight: 600;
+            outline: none;
+        }
+
+    .btn-dako-cart {
+        height: 46px;
+        background: #222529;
+        color: #ffffff;
+        border: 1px solid #222529;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0 26px;
+        transition: all 0.2s;
+    }
+
+        .btn-dako-cart:hover {
+            background: #d97b54;
+            border-color: #d97b54;
+            color: #ffffff;
+        }
+
+    .btn-dako-buy {
+        height: 46px;
+        background: #d97b54;
+        color: #ffffff;
+        border: 1px solid #d97b54;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0 24px;
+        transition: all 0.2s;
+    }
+
+        .btn-dako-buy:hover {
+            background: #c46842;
+            border-color: #c46842;
+            color: #ffffff;
+        }
+
+    .btn-dako-wish {
+        min-width: 46px;
+        height: 46px;
+        padding: 0 14px;
+        border: 1px solid #d7d2ca;
+        background: #ffffff;
+        color: #222529;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+        .btn-dako-wish:hover,
+        .btn-dako-wish.active {
+            border-color: #d97b54;
+            color: #d97b54;
+            background: #fff7f4;
+        }
+
+    .policy-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 16px;
+        background: #f8f7f5;
+        border: 1px solid #eceae6;
+        margin-top: 22px;
+    }
+
+    .policy-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 12.5px;
+        color: #444444;
+    }
+
+        .policy-item i {
+            color: #d97b54;
+            font-size: 15px;
+            margin-top: 2px;
+        }
+
+    .dako-tabs .nav-link {
+        color: #666666;
+        font-weight: 600;
+        font-size: 13.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        padding: 12px 20px;
+    }
+
+        .dako-tabs .nav-link.active {
+            color: #222529;
+            border-bottom-color: #222529;
+            background: transparent;
+        }
+
+    .shopee-rev-summary {
+        background: #fffbf8;
+        border: 1px solid #f9ede5;
+        padding: 24px 28px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 28px;
+        margin-bottom: 24px;
+    }
+
+    .shopee-rev-score {
+        min-width: 140px;
+        text-align: center;
+    }
+
+        .shopee-rev-score .big-num {
+            font-size: 30px;
+            font-weight: 700;
+            color: #d97b54;
+            line-height: 1.1;
+        }
+
+        .shopee-rev-score .out-of {
+            font-size: 16px;
+            color: #d97b54;
+            font-weight: 500;
+        }
+
+        .shopee-rev-score .stars {
+            color: #d97b54;
+            font-size: 16px;
+            margin-top: 6px;
+        }
+
+    .shopee-rev-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        flex: 1;
+    }
+
+    .shopee-filter-btn {
+        background: #ffffff;
+        border: 1px solid #e5e5e5;
+        color: #333333;
+        padding: 6px 14px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+
+        .shopee-filter-btn:hover,
+        .shopee-filter-btn.active {
+            border-color: #d97b54;
+            color: #d97b54;
+        }
+
+    .shopee-rev-item {
+        display: flex;
+        gap: 14px;
+        padding: 18px 0;
+        border-bottom: 1px solid #efefef;
+    }
+
+    .shopee-rev-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #222529;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .shopee-rev-photo {
+        width: 84px;
+        height: 84px;
+        object-fit: cover;
+        border: 1px solid #e5e5e5;
+        margin-top: 10px;
+    }
+
+    .shopee-rev-reply {
+        background: #f5f5f5;
+        padding: 14px 16px;
+        margin-top: 12px;
+        font-size: 13.5px;
+        line-height: 1.65;
+    }
+
+    .related-slider-wrap {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .related-slider-track {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+        padding-bottom: 6px;
+    }
+
+        .related-slider-track::-webkit-scrollbar {
+            display: none;
+        }
+
+    .related-slide-item {
+        flex: 0 0 calc(20% - 13px);
+        min-width: 200px;
+    }
+
+        .related-slide-item .porto-product-img {
+            aspect-ratio: auto;
+            height: 210px;
+            padding: 12px;
+            background-color: #f6f5f3;
+        }
+
+            .related-slide-item .porto-product-img img {
+                mix-blend-mode: multiply;
+            }
+
+        .related-slide-item .porto-product-title {
+            font-size: 13.5px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 38px;
+        }
+
+        .related-slide-item .porto-product-price {
+            font-size: 15px;
+        }
+
+    .related-nav-btn {
+        width: 34px;
+        height: 34px;
+        border: 1px solid #e0ddd7;
+        background: #ffffff;
+        color: #222529;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+        .related-nav-btn:hover {
+            background: #222529;
+            color: #ffffff;
+            border-color: #222529;
+        }
+
+    .fly-cart-img {
+        position: fixed;
+        z-index: 9999;
+        pointer-events: none;
+        object-fit: contain;
+        border-radius: 8px;
+        transition: all 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cart-pop-anim {
+        animation: dakoCartPop 0.4s ease;
+    }
+
+    @@keyframes dakoCartPop {
+        0% {
+            transform: scale(1);
+        }
+
+        40% {
+            transform: scale(1.35);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .dako-toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 9998;
+        background: #222529;
+        color: #ffffff;
+        padding: 12px 18px;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transform: translateY(14px);
+        transition: all 0.25s ease;
+    }
+
+        .dako-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dako-toast a {
+            color: #f3a683;
+            text-decoration: underline;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+    @@media (max-width: 1199px) {
+        .related-slide-item {
+            flex: 0 0 calc(25% - 12px);
+            min-width: 185px;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .policy-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .related-slide-item {
+            flex: 0 0 calc(50% - 8px);
+            min-width: 155px;
+        }
+
+            .related-slide-item .porto-product-img {
+                height: 170px;
+            }
+    }
+</style>
+
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none text-dark">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-action="DanhMuc" asp-route-maDanhMuc="@Model.MaDanhMuc" class="text-decoration-none text-dark">@Model.DanhMuc?.TenDanhMuc</a></li>
+            <li class="breadcrumb-item active">@Model.TenSanPham</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5 bg-white p-4 border align-items-start" style="border-color: #eceae6 !important;">
+        <div class="col-lg-6">
+            <div class="detail-gallery-main mb-3">
+                <img id="anhChinhHienThi" src="@anhDauTien" alt="@Model.TenSanPham" />
+            </div>
+            @if (danhSachAnh.Count > 1)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    @for (int i = 0; i < danhSachAnh.Count; i++)
+                    {
+                        var anh = danhSachAnh[i];
+                        <img src="@anh.DuongDanAnh" class="thumb-img @(anh.DuongDanAnh == anhDauTien ? "active" : "")" onclick="doiAnhChinh(this)" alt="@Model.TenSanPham" />
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-6">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge bg-dark rounded-0 text-uppercase" style="font-size: 10.5px; letter-spacing: 0.06em;">@Model.DanhMuc?.TenDanhMuc</span>
+                <span class="small text-muted">Mã SP: <strong>DK-@Model.MaSanPham.ToString("D4")</strong></span>
+            </div>
+
+            <h2 class="fw-bold mb-2">@Model.TenSanPham</h2>
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="d-flex align-items-center gap-1 small">
+                    @if (danhGias.Any())
+                    {
+                        <span class="text-warning">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <i class="@(i <= soSaoLamTron ? "fa-solid" : "fa-regular") fa-star"></i>
+                            }
+                        </span>
+                        <span class="fw-semibold text-dark ms-1">@diemTrungBinh.ToString("0.0")</span>
+                        <span class="text-muted">(@danhGias.Count đánh giá)</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Chưa có đánh giá</span>
+                    }
+                </div>
+                <span class="small text-muted">|</span>
+                <span class="small @(Model.SoLuongTon > 0 ? "text-success fw-semibold" : "text-danger fw-semibold")">
+                    @(Model.SoLuongTon > 0 ? $"Còn hàng ({Model.SoLuongTon} sản phẩm)" : "Tạm hết hàng")
+                </span>
+            </div>
+
+            @if (Model.GiaGoc.HasValue && Model.GiaGoc.Value > Model.GiaBan)
+            {
+                int pctGiam = (int)Math.Round((1m - (Model.GiaBan / Model.GiaGoc.Value)) * 100m);
+                <div class="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+                    <span class="fs-2 fw-bold" style="color: #d97b54;">@Model.GiaBan.ToString("N0") đ</span>
+                    <del class="fs-5 text-muted">@Model.GiaGoc.Value.ToString("N0") đ</del>
+                    <span class="badge rounded-0 px-2 py-1" style="background-color: #d97b54; color: #ffffff; font-size: 12px;">GIẢM @pctGiam%</span>
+                </div>
+            }
+            else
+            {
+                <div class="fs-2 fw-bold mb-3" style="color: #d97b54;">@Model.GiaBan.ToString("N0") đ</div>
+            }
+
+            <p class="text-muted mb-4" style="font-size: 14px; line-height: 1.7;">@Model.MoTa</p>
+
+            <form asp-controller="GioHang" asp-action="Them" method="post" id="formThemGioHang">
+                <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+                <input type="hidden" name="mauSac" id="inputMauSacChon" value="@dsMau.First()" />
+                <input type="hidden" name="kichThuoc" id="inputKichThuocChon" value="@dsKichThuoc.First()" />
+
+                <div class="mb-3">
+                    <span class="variant-label">Màu sắc: <span id="lblMauDangChon" class="text-muted fw-normal">@dsMau.First()</span></span>
+                    <div class="d-flex flex-wrap gap-2">
+                        @for (int i = 0; i < dsMau.Count; i++)
+                        {
+                            var mau = dsMau[i];
+                            <button type="button" class="color-option-btn @(i == 0 ? "active" : "")" onclick="chonMauSac(this, '@mau')">
+                                <span class="color-option-dot" style="background-color: @LayMaMau(mau);"></span>
+                                <span>@mau</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <span class="variant-label">Kích thước: <span id="lblKichThuocDangChon" class="text-muted fw-normal">@dsKichThuoc.First()</span></span>
+                    <div class="d-flex flex-wrap gap-2">
+                        @for (int i = 0; i < dsKichThuoc.Count; i++)
+                        {
+                            var kt = dsKichThuoc[i];
+                            <button type="button" class="size-option-btn @(i == 0 ? "active" : "")" onclick="chonKichThuoc(this, '@kt')">
+                                @kt
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="qty-stepper">
+                        <button type="button" onclick="thayDoiSoLuong(-1)">&minus;</button>
+                        <input type="number" name="soLuong" id="inputSoLuong" value="1" min="1" max="@Math.Max(1, Model.SoLuongTon)" readonly />
+                        <button type="button" onclick="thayDoiSoLuong(1)">+</button>
+                    </div>
+
+                    <button type="submit" id="btnThemVaoGio" class="btn-dako-cart" disabled="@(Model.SoLuongTon <= 0)">
+                        <i class="fa-solid fa-bag-shopping me-2"></i>Thêm vào giỏ
+                    </button>
+
+                    <button type="submit" name="muaNgay" value="true" class="btn-dako-buy" disabled="@(Model.SoLuongTon <= 0)">
+                        Mua ngay
+                    </button>
+
+                    <button type="button" id="btnYeuThich" class="btn-dako-wish @(daYeuThich ? "active" : "")" onclick="toggleYeuThich(@Model.MaSanPham)" title="Thêm vào yêu thích">
+                        <i class="@(daYeuThich ? "fa-solid" : "fa-regular") fa-heart"></i>
+                        <span id="lblLuotYeuThich" style="font-size: 13px;">@luotYeuThich</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="policy-grid">
+                <div class="policy-item">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <div><strong>Miễn phí vận chuyển</strong><br />Nội thành Nha Trang đơn từ 5 triệu</div>
+                </div>
+                <div class="policy-item">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div><strong>Bảo hành 24 tháng</strong><br />Chính hãng từ Nội Thất DAKO</div>
+                </div>
+                <div class="policy-item">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <div><strong>Hỗ trợ lắp đặt</strong><br />Giao nhận &amp; lắp ráp tận nhà</div>
+                </div>
+                <div class="policy-item">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <div><strong>Đổi trả trong 7 ngày</strong><br />Nếu có lỗi sản xuất hoặc vận chuyển</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white border border-top-0 p-4" style="border-color: #eceae6 !important;">
+        <ul class="nav nav-tabs dako-tabs border-bottom mb-4" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabMoTa" type="button">Mô tả sản phẩm</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabThongSo" type="button">Thông số kỹ thuật</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabGiaoHang" type="button">Giao hàng &amp; Bảo hành</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDanhGia" type="button">Đánh giá (@danhGias.Count)</button>
+            </li>
+        </ul>
+        <div class="tab-content small text-muted" style="line-height: 1.8;">
+            <div class="tab-pane fade show active" id="tabMoTa">
+                <p class="mb-2">@Model.MoTa</p>
+                <p class="mb-0">Sản phẩm được hoàn thiện tỉ mỉ theo phong cách tối giản hiện đại, dễ dàng kết hợp với nhiều không gian phòng khách, phòng ăn hoặc căn hộ studio.</p>
+            </div>
+            <div class="tab-pane fade" id="tabThongSo">
+                <table class="table table-bordered mb-0" style="max-width: 650px;">
+                    <tbody>
+                        <tr><th style="width: 35%; background: #f8f7f5;">Danh mục</th><td>@Model.DanhMuc?.TenDanhMuc</td></tr>
+                        <tr><th style="background: #f8f7f5;">Chất liệu</th><td>@(string.IsNullOrEmpty(Model.ChatLieu) ? "Đang cập nhật" : Model.ChatLieu)</td></tr>
+                        <tr><th style="background: #f8f7f5;">Kích thước</th><td>@(string.IsNullOrEmpty(Model.KichThuoc) ? "Đang cập nhật" : Model.KichThuoc)</td></tr>
+                        <tr><th style="background: #f8f7f5;">Màu sắc</th><td>@(string.IsNullOrEmpty(Model.MauSac) ? "Đang cập nhật" : Model.MauSac)</td></tr>
+                        <tr><th style="background: #f8f7f5;">Tồn kho</th><td>@Model.SoLuongTon sản phẩm</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="tab-pane fade" id="tabGiaoHang">
+                <p class="mb-2"><strong>Giao hàng:</strong> Giao nhanh trong 24–48 giờ tại Nha Trang và 3–5 ngày với các tỉnh thành khác.</p>
+                <p class="mb-0"><strong>Bảo hành:</strong> Bảo hành kết cấu 24 tháng, hỗ trợ bảo trì trọn đời sản phẩm tại Showroom DAKO (02 Nguyễn Đình Chiểu, Nha Trang).</p>
+            </div>
+            <div class="tab-pane fade" id="tabDanhGia">
+                <h6 class="fw-bold text-uppercase text-dark mb-3" style="letter-spacing: 0.05em;">Đánh giá sản phẩm</h6>
+
+                @{
+                    int c5 = danhGias.Count(x => x.SoSao == 5);
+                    int c4 = danhGias.Count(x => x.SoSao == 4);
+                    int c3 = danhGias.Count(x => x.SoSao == 3);
+                    int c2 = danhGias.Count(x => x.SoSao == 2);
+                    int c1 = danhGias.Count(x => x.SoSao == 1);
+                    int cBinhLuan = danhGias.Count(x => !string.IsNullOrWhiteSpace(x.NoiDung));
+                    int cAnh = danhGias.Count(x => !string.IsNullOrWhiteSpace(x.HinhAnh));
+                }
+
+                <div class="shopee-rev-summary">
+                    <div class="shopee-rev-score">
+                        <div>
+                            <span class="big-num">@(danhGias.Any() ? diemTrungBinh.ToString("0.0") : "0.0")</span>
+                            <span class="out-of"> trên 5</span>
+                        </div>
+                        <div class="stars">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <i class="@(i <= soSaoLamTron ? "fa-solid" : "fa-regular") fa-star"></i>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="shopee-rev-filters">
+                        <button type="button" class="shopee-filter-btn active" onclick="locDanhGia('all', this)">Tất Cả (@danhGias.Count)</button>
+                        <button type="button" class="shopee-filter-btn" onclick="locDanhGia('5', this)">5 Sao (@c5)</button>
+                        <button type="button" class="shopee-filter-btn" onclick="locDanhGia('4', this)">4 Sao (@c4)</button>
+                        <button type="button" class="shopee-filter-btn" onclick="locDanhGia('3', this)">3 Sao (@c3)</button>
+                        <button type="button" class="shopee-filter-btn" onclick="locDanhGia('2', this)">2 Sao (@c2)</button>
+                        <button type="button" class="shopee-filter-btn" onclick="locDanhGia('1', this)">1 Sao (@c1)</button>
+                        <button type="button" class="shopee-filter-btn" onclick="locDanhGia('comment', this)">Có Bình Luận (@cBinhLuan)</button>
+                        <button type="button" class="shopee-filter-btn" onclick="locDanhGia('photo', this)">Có Hình Ảnh (@cAnh)</button>
+                    </div>
+                </div>
+
+                @if (!danhGias.Any())
+                {
+                    <div class="text-center py-4" style="background: #f8f7f5;">
+                        <i class="fa-regular fa-star fs-3 text-secondary mb-2"></i>
+                        <div class="fw-semibold text-dark mb-1">Chưa có đánh giá nào cho sản phẩm này</div>
+                        <div class="small text-muted">Khách hàng đã hoàn thành đơn hàng có thể gửi đánh giá trong mục <strong>Tài khoản &rarr; Lịch sử đặt hàng</strong>.</div>
+                    </div>
+                }
+                else
+                {
+                    <div id="danhSachDanhGia">
+                        @foreach (var dg in danhGias)
+                        {
+                            var tenKhach = dg.NguoiDung?.HoTen ?? "Khách hàng";
+                            var chuCaiDau = string.IsNullOrWhiteSpace(tenKhach) ? "KH" : tenKhach.Trim().Split(' ').Last()[0].ToString().ToUpper();
+                            var phanLoai = string.Join(", ", new[] { Model.MauSac, Model.KichThuoc }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+                            <div class="shopee-rev-item"
+                                 data-sao="@dg.SoSao"
+                                 data-has-comment="@(!string.IsNullOrWhiteSpace(dg.NoiDung) ? "1" : "0")"
+                                 data-has-photo="@(!string.IsNullOrWhiteSpace(dg.HinhAnh) ? "1" : "0")">
+                                <div class="shopee-rev-avatar">@chuCaiDau</div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold text-dark" style="font-size: 13.5px;">@tenKhach</div>
+                                    <div style="color: #d97b54; font-size: 12px; margin: 2px 0 4px;">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="@(i <= dg.SoSao ? "fa-solid" : "fa-regular") fa-star"></i>
+                                        }
+                                    </div>
+                                    <div class="text-muted mb-2" style="font-size: 12px;">
+                                        @dg.NgayTao.ToString("yyyy-MM-dd HH:mm")@(string.IsNullOrWhiteSpace(phanLoai) ? "" : $" | Phân loại hàng: {phanLoai}")
+                                    </div>
+                                    <div class="text-dark" style="font-size: 14px; line-height: 1.65;">@dg.NoiDung</div>
+
+                                    @if (!string.IsNullOrWhiteSpace(dg.HinhAnh))
+                                    {
+                                        <div>
+                                            <img src="@dg.HinhAnh" alt="Ảnh đánh giá" class="shopee-rev-photo" />
+                                        </div>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(dg.PhanHoiAdmin))
+                                    {
+                                        <div class="shopee-rev-reply">
+                                            <div class="fw-semibold text-dark mb-1">Phản Hồi Của Người Bán</div>
+                                            <div class="text-muted">@dg.PhanHoiAdmin</div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div id="khongCoDanhGiaLoc" class="text-center py-4 text-muted d-none">
+                        Không có đánh giá nào phù hợp với bộ lọc này.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (spLienQuan.Any())
+    {
+        <section class="mt-5">
+            <div class="d-flex justify-content-between align-items-center porto-section-title">
+                <span>Sản phẩm khác bạn có thể thích</span>
+                <div class="d-flex gap-2">
+                    <button type="button" class="related-nav-btn" id="btnPrevRelated" aria-label="Trước">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button type="button" class="related-nav-btn" id="btnNextRelated" aria-label="Sau">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="related-slider-wrap" id="relatedSliderWrap">
+                <div class="related-slider-track" id="relatedSliderTrack">
+                    @foreach (var sp in spLienQuan)
+                    {
+                        var anhSp = sp.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+                        ?? sp.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+                        ?? "/uploads/products/shop49-prodcut1-1-560x560.jpg";
+
+                        <div class="related-slide-item">
+                            <div class="porto-product-card">
+                                <div class="porto-product-img">
+                                    <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">
+                                        <img src="@anhSp" alt="@sp.TenSanPham" />
+                                    </a>
+                                    <div class="porto-hover-actions">
+                                        <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-circle-btn" title="Xem chi tiết">
+                                            <i class="fa-solid fa-magnifying-glass"></i>
+                                        </a>
+                                    </div>
+                                    <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-add-bar">
+                                        <i class="fa-solid fa-arrow-right"></i> Xem chi tiết
+                                    </a>
+                                </div>
+                                <div>
+                                    <span class="porto-product-cat">@sp.DanhMuc?.TenDanhMuc</span>
+                                    <h3 class="porto-product-title">
+                                        <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">@sp.TenSanPham</a>
+                                    </h3>
+                                    <div class="porto-stars mb-1">
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                    </div>
+                                    @if (sp.GiaGoc.HasValue && sp.GiaGoc.Value > sp.GiaBan)
+                                    {
+                                        int pctGiam = (int)Math.Round((1m - (sp.GiaBan / sp.GiaGoc.Value)) * 100m);
+                                        <div class="porto-product-price d-flex flex-wrap align-items-center gap-1">
+                                            <span style="color: #d97b54;">@sp.GiaBan.ToString("N0") đ</span>
+                                            <del class="text-muted fw-normal" style="font-size: 12.5px;">@sp.GiaGoc.Value.ToString("N0") đ</del>
+                                            <span class="badge rounded-0" style="background-color: #ffeae3; color: #d97b54; font-size: 10.5px; font-weight: 700;">-@pctGiam%</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="porto-product-price">@sp.GiaBan.ToString("N0") đ</div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function doiAnhChinh(el) {
+            document.getElementById('anhChinhHienThi').src = el.src;
+            document.querySelectorAll('.thumb-img').forEach(img => img.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function chonMauSac(el, mau) {
+            document.querySelectorAll('.color-option-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('inputMauSacChon').value = mau;
+            document.getElementById('lblMauDangChon').textContent = mau;
+        }
+
+        function chonKichThuoc(el, kt) {
+            document.querySelectorAll('.size-option-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('inputKichThuocChon').value = kt;
+            document.getElementById('lblKichThuocDangChon').textContent = kt;
+        }
+
+        function thayDoiSoLuong(delta) {
+            const inp = document.getElementById('inputSoLuong');
+            const min = parseInt(inp.min) || 1;
+            const max = parseInt(inp.max) || 99;
+            let val = (parseInt(inp.value) || 1) + delta;
+            if (val < min) val = min;
+            if (val > max) val = max;
+            inp.value = val;
+        }
+
+        function bayVaoGioHang() {
+            const img = document.getElementById('anhChinhHienThi');
+            const cartTarget = document.getElementById('headerCartCount') || document.querySelector('.fa-bag-shopping');
+            if (!img || !cartTarget) return;
+
+            const imgRect = img.getBoundingClientRect();
+            const cartRect = cartTarget.getBoundingClientRect();
+
+            const clone = document.createElement('img');
+            clone.src = img.src;
+            clone.className = 'fly-cart-img';
+            clone.style.left = imgRect.left + 'px';
+            clone.style.top = imgRect.top + 'px';
+            clone.style.width = imgRect.width + 'px';
+            clone.style.height = imgRect.height + 'px';
+            clone.style.opacity = '0.9';
+            document.body.appendChild(clone);
+
+            requestAnimationFrame(() => {
+                clone.style.left = (cartRect.left + cartRect.width / 2 - 14) + 'px';
+                clone.style.top = (cartRect.top + cartRect.height / 2 - 14) + 'px';
+                clone.style.width = '28px';
+                clone.style.height = '28px';
+                clone.style.opacity = '0.2';
+            });
+
+            setTimeout(() => {
+                clone.remove();
+                const bagWrap = cartTarget.closest('a') || cartTarget;
+                bagWrap.classList.remove('cart-pop-anim');
+                void bagWrap.offsetWidth;
+                bagWrap.classList.add('cart-pop-anim');
+            }, 720);
+        }
+
+        let toastTimer;
+        function hienThongBaoGio(msg) {
+            let el = document.getElementById('dakoCartToast');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'dakoCartToast';
+                el.className = 'dako-toast';
+                document.body.appendChild(el);
+            }
+            el.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#62b959;"></i><span>${msg}</span><a href="/GioHang">Xem giỏ hàng</a>`;
+            requestAnimationFrame(() => el.classList.add('show'));
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+        }
+
+        async function toggleYeuThich(id) {
+            const fd = new FormData();
+            fd.append('maSanPham', id);
+            try {
+                const res = await fetch('/Home/ToggleYeuThich', { method: 'POST', body: fd });
+                const rs = await res.json();
+                if (rs.requireLogin) {
+                    window.location.href = '/TaiKhoan/DangNhap?returnUrl=' + encodeURIComponent(window.location.pathname);
+                    return;
+                }
+                if (rs.success) {
+                    const btn = document.getElementById('btnYeuThich');
+                    const icon = btn.querySelector('i');
+                    const lbl = document.getElementById('lblLuotYeuThich');
+                    btn.classList.toggle('active', rs.isLiked);
+                    icon.className = (rs.isLiked ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+                    if (lbl) lbl.textContent = rs.tongLuotThich;
+                }
+            } catch { }
+        }
+
+        function locDanhGia(loai, btn) {
+            document.querySelectorAll('.shopee-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const items = document.querySelectorAll('#danhSachDanhGia .shopee-rev-item');
+            let dem = 0;
+            items.forEach(item => {
+                const sao = item.dataset.sao;
+                const hasComment = item.dataset.hasComment === '1';
+                const hasPhoto = item.dataset.hasPhoto === '1';
+                const hien = loai === 'all'
+                    || (loai === 'comment' && hasComment)
+                    || (loai === 'photo' && hasPhoto)
+                    || sao === loai;
+                item.classList.toggle('d-none', !hien);
+                if (hien) dem++;
+            });
+
+            document.getElementById('khongCoDanhGiaLoc')?.classList.toggle('d-none', dem > 0);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const formGio = document.getElementById('formThemGioHang');
+            formGio?.addEventListener('submit', async function (e) {
+                if (e.submitter && e.submitter.name === 'muaNgay') return;
+
+                e.preventDefault();
+                const btn = document.getElementById('btnThemVaoGio');
+                if (btn) btn.disabled = true;
+
+                try {
+                    const res = await fetch(formGio.action, {
+                        method: 'POST',
+                        body: new FormData(formGio),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const rs = await res.json();
+                    if (rs.success) {
+                        bayVaoGioHang();
+                        setTimeout(() => {
+                            const elCount = document.getElementById('headerCartCount');
+                            const elTotal = document.getElementById('headerCartTotal');
+                            if (elCount) elCount.textContent = rs.tongSoLuong ?? 0;
+                            if (elTotal) elTotal.textContent = new Intl.NumberFormat('vi-VN').format(Math.round(rs.tongTien || 0)) + 'đ';
+                        }, 550);
+                        hienThongBaoGio(rs.message);
+                    }
+                } catch { }
+                finally {
+                    if (btn) btn.disabled = false;
+                }
+            });
+
+            const track = document.getElementById('relatedSliderTrack');
+            const wrap = document.getElementById('relatedSliderWrap');
+            const btnPrev = document.getElementById('btnPrevRelated');
+            const btnNext = document.getElementById('btnNextRelated');
+            if (!track) return;
+
+            const step = () => {
+                const card = track.querySelector('.related-slide-item');
+                return card ? card.offsetWidth + 16 : 240;
+            };
+
+            const slideNext = () => {
+                if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 5) {
+                    track.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                    track.scrollBy({ left: step(), behavior: 'smooth' });
+                }
+            };
+
+            const slidePrev = () => {
+                if (track.scrollLeft <= 5) {
+                    track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+                } else {
+                    track.scrollBy({ left: -step(), behavior: 'smooth' });
+                }
+            };
+
+            btnNext?.addEventListener('click', slideNext);
+            btnPrev?.addEventListener('click', slidePrev);
+
+            let autoTimer = setInterval(slideNext, 2000);
+            wrap?.addEventListener('mouseenter', () => clearInterval(autoTimer));
+            wrap?.addEventListener('mouseleave', () => {
+                clearInterval(autoTimer);
+                autoTimer = setInterval(slideNext, 2000);
+            });
+        });
+    </script>
+}

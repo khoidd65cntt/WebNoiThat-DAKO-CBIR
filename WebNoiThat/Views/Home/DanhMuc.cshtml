@@ -1,0 +1,494 @@
+﻿@model IEnumerable<WebNoiThat.Models.SanPham>
+@{
+    ViewData["Title"] = ViewBag.TenDanhMucHienTai ?? "Danh mục sản phẩm";
+    var danhMucs = ViewBag.DanhMucs as List<WebNoiThat.Models.DanhMuc> ?? new List<WebNoiThat.Models.DanhMuc>();
+    int? maDanhMuc = ViewBag.MaDanhMuc as int?;
+    string? tuKhoa = ViewBag.TuKhoa as string;
+    string sapXep = ViewBag.SapXep as string ?? "";
+    decimal? giaTu = ViewBag.GiaTu as decimal?;
+    decimal? giaDen = ViewBag.GiaDen as decimal?;
+    string mauSac = ViewBag.MauSac as string ?? "";
+    string kichThuoc = ViewBag.KichThuoc as string ?? "";
+    int hienThi = ViewBag.HienThi != null ? (int)ViewBag.HienThi : 12;
+    int tongSanPham = ViewBag.TongSanPham != null ? (int)ViewBag.TongSanPham : Model.Count();
+    int trangHienTai = ViewBag.TrangHienTai != null ? (int)ViewBag.TrangHienTai : 1;
+    int tongTrang = ViewBag.TongTrang != null ? (int)ViewBag.TongTrang : 1;
+    var dsSanPham = Model.ToList();
+
+    var dsMau = new[] {
+        new { Ten = "Đen", Ma = "#111111" },
+        new { Ten = "Xanh", Ma = "#3b6e8c" },
+        new { Ten = "Xám", Ma = "#9e9e9e" },
+        new { Ten = "Nâu", Ma = "#9c6644" },
+        new { Ten = "Trắng", Ma = "#ffffff" }
+    };
+
+    var dsKichThuoc = new[] { "Nhỏ", "Vừa", "Lớn", "XL" };
+}
+
+<style>
+    .dako-page-link {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid #ddd9d2;
+        background: #ffffff;
+        color: #222529;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+    }
+
+        .dako-page-link:hover {
+            border-color: #222529;
+            color: #222529;
+            background: #f8f7f5;
+        }
+
+        .dako-page-link.active {
+            background: #222529;
+            border-color: #222529;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .dako-page-link.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+</style>
+
+<section class="container-porto mt-3 mb-5">
+    <div class="category-hero-banner">
+        <div class="category-hero-content">
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-muted text-decoration-none">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="DanhMuc" class="text-muted text-decoration-none">Cửa hàng</a></li>
+                    <li class="breadcrumb-item active text-dark fw-medium">@ViewBag.TenDanhMucHienTai</li>
+                </ol>
+            </nav>
+            <h1 class="fw-bold mb-0 category-hero-title">@ViewBag.TenDanhMucHienTai</h1>
+        </div>
+        <div class="category-hero-img">
+            <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80" alt="@ViewBag.TenDanhMucHienTai" />
+        </div>
+    </div>
+</section>
+
+<section class="container-porto mb-5">
+    <div class="row g-4">
+        <aside class="col-lg-3 col-xl-2">
+            <div class="sidebar-widget pb-4 mb-4 border-bottom">
+                <button type="button" class="sidebar-toggle-btn" onclick="thuGonWidget(this)">
+                    <span>Danh mục</span>
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <div class="sidebar-widget-body mt-3">
+                    <div class="sidebar-search mb-3">
+                        <input type="text" placeholder="Tìm danh mục..." oninput="locDanhSach(this, '#listDanhMucSidebar li')" />
+                        <i class="fa-solid fa-magnifying-glass text-muted small"></i>
+                    </div>
+                    <ul id="listDanhMucSidebar" class="list-unstyled sidebar-cat-list mb-0">
+                        <li>
+                            <a asp-action="DanhMuc" asp-route-sapXep="@sapXep" asp-route-hienThi="@hienThi" class="@(maDanhMuc == null ? "active" : "")">Tất cả sản phẩm</a>
+                        </li>
+                        @foreach (var dm in danhMucs)
+                        {
+                            <li>
+                                <a asp-action="DanhMuc"
+                                   asp-route-maDanhMuc="@dm.MaDanhMuc"
+                                   asp-route-sapXep="@sapXep"
+                                   asp-route-giaTu="@giaTu"
+                                   asp-route-giaDen="@giaDen"
+                                   asp-route-mauSac="@mauSac"
+                                   asp-route-kichThuoc="@kichThuoc"
+                                   asp-route-hienThi="@hienThi"
+                                   class="@(maDanhMuc == dm.MaDanhMuc ? "active" : "")">
+                                    @dm.TenDanhMuc
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sidebar-widget pb-4 mb-4 border-bottom">
+                <button type="button" class="sidebar-toggle-btn" onclick="thuGonWidget(this)">
+                    <span>Khoảng giá</span>
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <div class="sidebar-widget-body mt-3">
+                    <form asp-controller="Home" asp-action="DanhMuc" method="get">
+                        @if (maDanhMuc.HasValue)
+                        {
+                            <input type="hidden" name="maDanhMuc" value="@maDanhMuc" />
+                        }
+                        @if (!string.IsNullOrEmpty(tuKhoa))
+                        {
+                            <input type="hidden" name="tuKhoa" value="@tuKhoa" />
+                        }
+                        @if (!string.IsNullOrEmpty(sapXep))
+                        {
+                            <input type="hidden" name="sapXep" value="@sapXep" />
+                        }
+                        @if (!string.IsNullOrEmpty(mauSac))
+                        {
+                            <input type="hidden" name="mauSac" value="@mauSac" />
+                        }
+                        @if (!string.IsNullOrEmpty(kichThuoc))
+                        {
+                            <input type="hidden" name="kichThuoc" value="@kichThuoc" />
+                        }
+                        <input type="hidden" name="hienThi" value="@hienThi" />
+
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <input type="number" name="giaTu" value="@giaTu" class="form-control form-control-sm rounded-0" placeholder="Từ (đ)" min="0" step="100000" />
+                            <span class="text-muted">-</span>
+                            <input type="number" name="giaDen" value="@giaDen" class="form-control form-control-sm rounded-0" placeholder="Đến (đ)" min="0" step="100000" />
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <a asp-action="DanhMuc" asp-route-maDanhMuc="@maDanhMuc" class="small text-muted text-decoration-underline">Xóa lọc</a>
+                            <button type="submit" class="btn btn-light border btn-sm rounded-0 px-3 fw-semibold" style="font-size: 12px;">Lọc</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="sidebar-widget pb-4 mb-4 border-bottom">
+                <button type="button" class="sidebar-toggle-btn" onclick="thuGonWidget(this)">
+                    <span>Màu sắc</span>
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <div class="sidebar-widget-body mt-3">
+                    <div class="sidebar-search mb-3">
+                        <input type="text" placeholder="Tìm màu sắc..." oninput="locDanhSach(this, '#listMauSidebar li')" />
+                        <i class="fa-solid fa-magnifying-glass text-muted small"></i>
+                    </div>
+                    <ul id="listMauSidebar" class="list-unstyled sidebar-color-list mb-0">
+                        @foreach (var m in dsMau)
+                        {
+                            var dangChon = mauSac == m.Ten;
+                            <li>
+                                <a asp-action="DanhMuc"
+                                   asp-route-maDanhMuc="@maDanhMuc"
+                                   asp-route-sapXep="@sapXep"
+                                   asp-route-giaTu="@giaTu"
+                                   asp-route-giaDen="@giaDen"
+                                   asp-route-mauSac="@(dangChon ? "" : m.Ten)"
+                                   asp-route-kichThuoc="@kichThuoc"
+                                   asp-route-hienThi="@hienThi"
+                                   class="@(dangChon ? "active" : "")">
+                                    <span class="color-dot" style="background-color: @m.Ma;"></span>
+                                    <span>@m.Ten</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sidebar-widget pb-3">
+                <button type="button" class="sidebar-toggle-btn" onclick="thuGonWidget(this)">
+                    <span>Kích thước</span>
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <div class="sidebar-widget-body mt-3">
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var sz in dsKichThuoc)
+                        {
+                            var dangChon = kichThuoc == sz;
+                            <a asp-action="DanhMuc"
+                               asp-route-maDanhMuc="@maDanhMuc"
+                               asp-route-sapXep="@sapXep"
+                               asp-route-giaTu="@giaTu"
+                               asp-route-giaDen="@giaDen"
+                               asp-route-mauSac="@mauSac"
+                               asp-route-kichThuoc="@(dangChon ? "" : sz)"
+                               asp-route-hienThi="@hienThi"
+                               class="size-pill @(dangChon ? "active" : "")">
+                                @sz
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-lg-9 col-xl-10">
+            <div class="shop-toolbar d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                <form asp-controller="Home" asp-action="DanhMuc" method="get" class="d-flex flex-wrap align-items-center gap-3">
+                    @if (maDanhMuc.HasValue)
+                    {
+                        <input type="hidden" name="maDanhMuc" value="@maDanhMuc" />
+                    }
+                    @if (!string.IsNullOrEmpty(tuKhoa))
+                    {
+                        <input type="hidden" name="tuKhoa" value="@tuKhoa" />
+                    }
+                    @if (giaTu.HasValue)
+                    {
+                        <input type="hidden" name="giaTu" value="@giaTu" />
+                    }
+                    @if (giaDen.HasValue)
+                    {
+                        <input type="hidden" name="giaDen" value="@giaDen" />
+                    }
+                    @if (!string.IsNullOrEmpty(mauSac))
+                    {
+                        <input type="hidden" name="mauSac" value="@mauSac" />
+                    }
+                    @if (!string.IsNullOrEmpty(kichThuoc))
+                    {
+                        <input type="hidden" name="kichThuoc" value="@kichThuoc" />
+                    }
+
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="small text-muted mb-0">Sắp xếp:</label>
+                        <select name="sapXep" class="form-select form-select-sm shop-select" onchange="this.form.submit()">
+                            <option value="" selected="@(string.IsNullOrEmpty(sapXep))">Mặc định (Mới nhất)</option>
+                            <option value="gia_tang" selected="@(sapXep == "gia_tang")">Giá: Thấp đến cao</option>
+                            <option value="gia_giam" selected="@(sapXep == "gia_giam")">Giá: Cao đến thấp</option>
+                            <option value="ten_az" selected="@(sapXep == "ten_az")">Tên: A - Z</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="small text-muted mb-0">Hiển thị:</label>
+                        <select name="hienThi" class="form-select form-select-sm shop-select" style="width: 75px;" onchange="this.form.submit()">
+                            <option value="12" selected="@(hienThi == 12)">12</option>
+                            <option value="24" selected="@(hienThi == 24)">24</option>
+                            <option value="36" selected="@(hienThi == 36)">36</option>
+                        </select>
+                    </div>
+                </form>
+
+                <div class="d-flex align-items-center gap-3 ms-auto">
+                    <span class="small text-muted">Trang @trangHienTai/@tongTrang · Hiển thị @dsSanPham.Count / @tongSanPham kết quả</span>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" id="btnGridView" class="view-toggle-btn active" onclick="doiCheDoXem('grid')" title="Chế độ lưới (Grid View)">
+                            <i class="fa-solid fa-table-cells"></i>
+                        </button>
+                        <button type="button" id="btnListView" class="view-toggle-btn" onclick="doiCheDoXem('list')" title="Chế độ danh sách (List View)">
+                            <i class="fa-solid fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            @if (!dsSanPham.Any())
+            {
+                <div class="d-flex align-items-center gap-2 py-3 px-3 bg-light border-start border-3 border-dark">
+                    <i class="fa-solid fa-circle-info text-dark"></i>
+                    <span class="small">Không tìm thấy sản phẩm nào phù hợp với lựa chọn của bạn.</span>
+                </div>
+            }
+            else
+            {
+                <div id="productContainer" class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-4 view-grid">
+                    @foreach (var sp in dsSanPham)
+                    {
+                        var anhChinh = sp.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+                        ?? sp.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+                        ?? "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80";
+
+                        <div class="col product-col-item">
+                            <div class="porto-product-card">
+                                <div class="porto-product-img">
+                                    <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">
+                                        <img src="@anhChinh" alt="@sp.TenSanPham" />
+                                    </a>
+                                    <div class="porto-hover-actions">
+                                        <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-circle-btn" title="Xem chi tiết">
+                                            <i class="fa-solid fa-magnifying-glass"></i>
+                                        </a>
+                                    </div>
+                                    <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-add-bar">
+                                        <i class="fa-solid fa-arrow-right"></i> Xem chi tiết
+                                    </a>
+                                </div>
+                                <div class="porto-product-body">
+                                    <span class="porto-product-cat">@sp.DanhMuc?.TenDanhMuc</span>
+                                    <h3 class="porto-product-title">
+                                        <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">@sp.TenSanPham</a>
+                                    </h3>
+                                    <div class="porto-stars mb-1">
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                    </div>
+                                    <p class="porto-product-desc text-muted small mb-3">
+                                        @(string.IsNullOrWhiteSpace(sp.MoTa) ? "Sản phẩm nội thất cao cấp thiết kế hiện đại từ Nội Thất DAKO." : sp.MoTa)
+                                    </p>
+                                    @if (sp.GiaGoc.HasValue && sp.GiaGoc.Value > sp.GiaBan)
+                                    {
+                                        int pctGiam = (int)Math.Round((1m - (sp.GiaBan / sp.GiaGoc.Value)) * 100m);
+                                        <div class="porto-product-price mb-2 d-flex flex-wrap align-items-center gap-2">
+                                            <span style="color: #d97b54;">@sp.GiaBan.ToString("N0") đ</span>
+                                            <del class="text-muted fw-normal" style="font-size: 13.5px;">@sp.GiaGoc.Value.ToString("N0") đ</del>
+                                            <span class="badge rounded-0" style="background-color: #ffeae3; color: #d97b54; font-size: 11px; font-weight: 700;">-@pctGiam%</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="porto-product-price mb-2">@sp.GiaBan.ToString("N0") đ</div>
+                                    }
+                                    <div class="porto-list-actions mt-3">
+                                        <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="btn btn-outline-dark btn-sm rounded-0 px-3 py-2 text-uppercase fw-semibold" style="font-size: 11.5px; letter-spacing: 0.06em;">
+                                            <i class="fa-solid fa-bag-shopping me-1"></i> Xem chi tiết
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-4 mt-4 border-top">
+                    <form asp-controller="Home" asp-action="DanhMuc" method="get" class="d-flex align-items-center gap-2">
+                        @if (maDanhMuc.HasValue)
+                        {
+                            <input type="hidden" name="maDanhMuc" value="@maDanhMuc" />
+                        }
+                        @if (!string.IsNullOrEmpty(tuKhoa))
+                        {
+                            <input type="hidden" name="tuKhoa" value="@tuKhoa" />
+                        }
+                        @if (!string.IsNullOrEmpty(sapXep))
+                        {
+                            <input type="hidden" name="sapXep" value="@sapXep" />
+                        }
+                        @if (giaTu.HasValue)
+                        {
+                            <input type="hidden" name="giaTu" value="@giaTu" />
+                        }
+                        @if (giaDen.HasValue)
+                        {
+                            <input type="hidden" name="giaDen" value="@giaDen" />
+                        }
+                        @if (!string.IsNullOrEmpty(mauSac))
+                        {
+                            <input type="hidden" name="mauSac" value="@mauSac" />
+                        }
+                        @if (!string.IsNullOrEmpty(kichThuoc))
+                        {
+                            <input type="hidden" name="kichThuoc" value="@kichThuoc" />
+                        }
+                        <label class="small text-muted mb-0">Hiển thị:</label>
+                        <select name="hienThi" class="form-select form-select-sm shop-select" style="width: 75px;" onchange="this.form.submit()">
+                            <option value="12" selected="@(hienThi == 12)">12</option>
+                            <option value="24" selected="@(hienThi == 24)">24</option>
+                            <option value="36" selected="@(hienThi == 36)">36</option>
+                        </select>
+                    </form>
+
+                    @if (tongTrang > 1)
+                    {
+                        <nav aria-label="Phân trang sản phẩm" class="d-flex flex-wrap align-items-center gap-1">
+                            <a asp-action="DanhMuc"
+                               asp-route-maDanhMuc="@maDanhMuc"
+                               asp-route-tuKhoa="@tuKhoa"
+                               asp-route-sapXep="@sapXep"
+                               asp-route-giaTu="@giaTu"
+                               asp-route-giaDen="@giaDen"
+                               asp-route-mauSac="@mauSac"
+                               asp-route-kichThuoc="@kichThuoc"
+                               asp-route-hienThi="@hienThi"
+                               asp-route-trang="@(trangHienTai - 1)"
+                               class="dako-page-link @(trangHienTai <= 1 ? "disabled" : "")"
+                               title="Trang trước">
+                                <i class="fa-solid fa-chevron-left" style="font-size: 11px;"></i>
+                            </a>
+
+                            @for (int i = 1; i <= tongTrang; i++)
+                            {
+                                <a asp-action="DanhMuc"
+                                   asp-route-maDanhMuc="@maDanhMuc"
+                                   asp-route-tuKhoa="@tuKhoa"
+                                   asp-route-sapXep="@sapXep"
+                                   asp-route-giaTu="@giaTu"
+                                   asp-route-giaDen="@giaDen"
+                                   asp-route-mauSac="@mauSac"
+                                   asp-route-kichThuoc="@kichThuoc"
+                                   asp-route-hienThi="@hienThi"
+                                   asp-route-trang="@i"
+                                   class="dako-page-link @(i == trangHienTai ? "active" : "")">
+                                    @i
+                                </a>
+                            }
+
+                            <a asp-action="DanhMuc"
+                               asp-route-maDanhMuc="@maDanhMuc"
+                               asp-route-tuKhoa="@tuKhoa"
+                               asp-route-sapXep="@sapXep"
+                               asp-route-giaTu="@giaTu"
+                               asp-route-giaDen="@giaDen"
+                               asp-route-mauSac="@mauSac"
+                               asp-route-kichThuoc="@kichThuoc"
+                               asp-route-hienThi="@hienThi"
+                               asp-route-trang="@(trangHienTai + 1)"
+                               class="dako-page-link @(trangHienTai >= tongTrang ? "disabled" : "")"
+                               title="Trang sau">
+                                <i class="fa-solid fa-chevron-right" style="font-size: 11px;"></i>
+                            </a>
+                        </nav>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function doiCheDoXem(mode) {
+            const container = document.getElementById('productContainer');
+            const btnGrid = document.getElementById('btnGridView');
+            const btnList = document.getElementById('btnListView');
+
+            if (mode === 'list') {
+                btnList?.classList.add('active');
+                btnGrid?.classList.remove('active');
+                if (container) {
+                    container.classList.remove('view-grid', 'row-cols-2', 'row-cols-md-3', 'row-cols-xl-4');
+                    container.classList.add('view-list', 'row-cols-1');
+                }
+            } else {
+                btnGrid?.classList.add('active');
+                btnList?.classList.remove('active');
+                if (container) {
+                    container.classList.remove('view-list', 'row-cols-1');
+                    container.classList.add('view-grid', 'row-cols-2', 'row-cols-md-3', 'row-cols-xl-4');
+                }
+            }
+            localStorage.setItem('dako_view_mode', mode);
+        }
+
+        function thuGonWidget(btn) {
+            const body = btn.nextElementSibling;
+            const icon = btn.querySelector('i');
+            if (!body) return;
+            const isHidden = body.classList.toggle('d-none');
+            icon.className = isHidden ? 'fa-solid fa-plus' : 'fa-solid fa-minus';
+        }
+
+        function locDanhSach(input, selector) {
+            const tuKhoa = input.value.toLowerCase().trim();
+            document.querySelectorAll(selector).forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(tuKhoa) ? '' : 'none';
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const savedMode = localStorage.getItem('dako_view_mode') || 'grid';
+            doiCheDoXem(savedMode);
+        });
+    </script>
+}

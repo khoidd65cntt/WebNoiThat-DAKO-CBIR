@@ -1,0 +1,122 @@
+﻿@model WebNoiThat.Models.KetQuaTimAnhViewModel
+@{
+    ViewData["Title"] = "Kết quả tìm kiếm bằng hình ảnh";
+    bool khopChinhXac = ViewBag.KhopChinhXac is bool b && b;
+}
+
+<section class="container-porto py-4 py-lg-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-dark">Trang chủ</a></li>
+            <li class="breadcrumb-item active">Tìm kiếm bằng hình ảnh AI</li>
+        </ol>
+    </nav>
+
+    @if (!string.IsNullOrEmpty(Model.ThongBaoLoi))
+    {
+        <div class="alert alert-warning rounded-0 d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div><i class="fa-solid fa-triangle-exclamation me-2"></i>@Model.ThongBaoLoi</div>
+            <button type="button" class="btn btn-dark btn-sm rounded-0 px-3" data-bs-toggle="modal" data-bs-target="#modalTimAnh">
+                Chọn ảnh khác
+            </button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.AnhTruyVanDataUrl))
+    {
+        <div class="bg-white border p-4 mb-5" style="border-color: #e7e7e7 !important;">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-4 col-lg-3">
+                    <div class="d-flex align-items-center justify-content-center border" style="height: 220px; background: #f8f7f5; padding: 14px; border-color: #e7e7e7 !important;">
+                        <img src="@Model.AnhTruyVanDataUrl" alt="Ảnh truy vấn" style="max-width: 100%; max-height: 100%; object-fit: contain;" />
+                    </div>
+                </div>
+                <div class="col-md-8 col-lg-9">
+                    <span class="badge bg-dark rounded-0 mb-2 text-uppercase" style="letter-spacing: 0.08em;">Phân tích thị giác CBIR</span>
+                    <h2 class="fw-bold mb-2">@(khopChinhXac ? "Tìm thấy sản phẩm khớp chính xác" : "Kết quả tương đồng cho hình ảnh")</h2>
+                    <p class="text-muted small mb-3">
+                        Tệp: <strong>@Model.TenFileAnh</strong> · Đã quét <strong>@Model.TongAnhDaQuet</strong> ảnh sản phẩm trong <strong>@Model.ThoiGianXuLyMs ms</strong> (kết hợp đặc trưng hình dáng cạnh HOG, bố cục không gian và màu sắc HSV).
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em;" data-bs-toggle="modal" data-bs-target="#modalTimAnh">
+                            <i class="fa-solid fa-camera me-2"></i>Tìm ảnh khác
+                        </button>
+                        <a asp-controller="Home" asp-action="DanhMuc" class="btn btn-outline-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em;">
+                            Xem toàn bộ danh mục
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end porto-section-title mt-0 pt-0 border-top-0">
+        <span>@(khopChinhXac ? "Sản phẩm khớp chính xác" : "Sản phẩm tương đồng") (@Model.KetQuas.Count)</span>
+    </div>
+
+    @if (!Model.KetQuas.Any())
+    {
+        <div class="text-center py-5" style="background-color: #f2f1ef;">
+            <i class="fa-solid fa-image fs-1 text-secondary mb-3"></i>
+            <h5 class="fw-semibold">Chưa tìm thấy sản phẩm tương đồng</h5>
+            <p class="text-muted small mb-4">Hãy thử tải lên một bức ảnh rõ nét hơn hoặc chọn sản phẩm nội thất khác.</p>
+            <button type="button" class="btn btn-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 12px;" data-bs-toggle="modal" data-bs-target="#modalTimAnh">
+                Tải ảnh lên ngay
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-4">
+            @foreach (var item in Model.KetQuas)
+            {
+                var sp = item.SanPham;
+                var anhHienThi = string.IsNullOrEmpty(item.AnhKhopNhat)
+                ? (sp.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+                ?? sp.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+                ?? "/uploads/products/shop49-prodcut1-1-560x560.jpg")
+                : item.AnhKhopNhat;
+
+                var badgeClass = item.DoTuongDong >= 75 ? "bg-success" : (item.DoTuongDong >= 50 ? "bg-dark" : "bg-secondary");
+
+                <div class="col">
+                    <div class="porto-product-card h-100">
+                        <div class="porto-product-img">
+                            <span class="badge @badgeClass rounded-0 position-absolute top-0 start-0 m-2" style="z-index: 2; font-size: 11px;">
+                                Khớp @item.DoTuongDong.ToString("0.0")%
+                            </span>
+                            <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">
+                                <img src="@anhHienThi" alt="@sp.TenSanPham" />
+                            </a>
+                            <div class="porto-hover-actions">
+                                <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-circle-btn" title="Xem chi tiết">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </a>
+                            </div>
+                            <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-add-bar">
+                                <i class="fa-solid fa-arrow-right"></i> Xem chi tiết
+                            </a>
+                        </div>
+                        <div>
+                            <span class="porto-product-cat">@sp.DanhMuc?.TenDanhMuc</span>
+                            <h3 class="porto-product-title">
+                                <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">@sp.TenSanPham</a>
+                            </h3>
+                            <div class="small text-muted mb-1">
+                                @if (!string.IsNullOrEmpty(sp.MauSac))
+                                {
+                                    <span>Màu: @sp.MauSac</span>
+                                }
+                                @if (!string.IsNullOrEmpty(sp.KichThuoc))
+                                {
+                                    <span>@(string.IsNullOrEmpty(sp.MauSac) ? "" : " · ")@sp.KichThuoc</span>
+                                }
+                            </div>
+                            <div class="porto-product-price">@sp.GiaBan.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

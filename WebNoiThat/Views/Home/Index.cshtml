@@ -1,0 +1,439 @@
+﻿@model IEnumerable<WebNoiThat.Models.SanPham>
+@{
+    ViewData["Title"] = "Trang chủ";
+    var danhMucs = ViewBag.DanhMucs as List<WebNoiThat.Models.DanhMuc> ?? new List<WebNoiThat.Models.DanhMuc>();
+    var dsSanPham = Model.ToList();
+
+    var anhDanhMucMacDinh = new[] {
+        "/uploads/products/shop49-category-1.jpg",
+        "/uploads/products/shop49-category-2.jpg",
+        "/uploads/products/shop49-category-3.jpg",
+        "/uploads/products/shop49-category-4.jpg",
+        "/uploads/products/shop49-category-5.jpg",
+        "/uploads/products/shop49-category-6.jpg"
+    };
+
+    var spNoiBatLon = dsSanPham.FirstOrDefault();
+    var dsSpNoiBatNho = dsSanPham.Skip(1).Take(8).ToList();
+    var dsBanChay = dsSanPham.Take(4).ToList();
+}
+
+<section class="container-porto mt-3">
+    <div class="hero-bento">
+        <a href="#san-pham-moi" class="bento-box bento-left-promo">
+            <img src="/uploads/products/shop49-banner-1.jpg" alt="Mega Sale DAKO" />
+        </a>
+
+        <a href="#san-pham-moi" class="bento-box bento-center-sofa">
+            <img src="/uploads/products/shop49-banner-2.jpg" alt="Bộ sưu tập Sofa" />
+        </a>
+
+        <div class="hero-right-stack">
+            <a href="#danh-muc" class="bento-box bento-right-1">
+                <img src="/uploads/products/shop49-banner-3.jpg" alt="Ý tưởng trang trí nội thất" />
+            </a>
+
+            <a href="#san-pham-moi" class="bento-box bento-right-2">
+                <img src="/uploads/products/shop49-banner-4.jpg" alt="Thiết kế tối giản" />
+            </a>
+
+            <a href="#ban-chay" class="bento-box bento-right-3">
+                <img src="/uploads/products/shop49-banner-5.jpg" alt="Đèn trang trí bán chạy" />
+            </a>
+        </div>
+    </div>
+</section>
+
+<section id="san-pham-moi" class="container-porto">
+    <div class="d-flex flex-wrap justify-content-between align-items-end porto-section-title">
+        <span>Sản phẩm mới về</span>
+        @if (ViewBag.MaDanhMuc != null || !string.IsNullOrEmpty(ViewBag.TuKhoa as string))
+        {
+            <a asp-action="Index" class="btn btn-sm btn-outline-dark rounded-0 text-uppercase" style="font-size: 11px;">Xem tất cả</a>
+        }
+    </div>
+
+    @if (!dsSanPham.Any())
+    {
+        <div class="text-center py-5" style="background-color: #f2f1ef;">
+            <i class="fa-solid fa-couch fs-1 text-secondary mb-3"></i>
+            <h5 class="fw-semibold">Chưa có sản phẩm trong danh mục này</h5>
+            <p class="text-muted small mb-0">Khi thêm sản phẩm từ trang Quản trị (Admin), lưới 4 cột chuẩn Porto 49 sẽ hiển thị tự động tại đây.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-4">
+            @foreach (var sp in dsSanPham.Take(8))
+            {
+                var anhChinh = sp.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+                ?? sp.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+                ?? "/uploads/products/shop49-prodcut1-1-560x560.jpg";
+
+                <div class="col">
+                    <div class="porto-product-card">
+                        <div class="porto-product-img">
+                            <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">
+                                <img src="@anhChinh" alt="@sp.TenSanPham" />
+                            </a>
+                            <div class="porto-hover-actions">
+                                <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-circle-btn" title="Xem chi tiết">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </a>
+                            </div>
+                            <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-add-bar">
+                                <i class="fa-solid fa-arrow-right"></i> Xem chi tiết
+                            </a>
+                        </div>
+                        <div>
+                            <span class="porto-product-cat">@sp.DanhMuc?.TenDanhMuc</span>
+                            <h3 class="porto-product-title">
+                                <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">@sp.TenSanPham</a>
+                            </h3>
+                            <div class="porto-stars mb-1">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            @if (sp.GiaGoc.HasValue && sp.GiaGoc.Value > sp.GiaBan)
+                            {
+                                int pctGiam = (int)Math.Round((1m - (sp.GiaBan / sp.GiaGoc.Value)) * 100m);
+                                <div class="porto-product-price d-flex flex-wrap align-items-center gap-2">
+                                    <span style="color: #d97b54;">@sp.GiaBan.ToString("N0") đ</span>
+                                    <del class="text-muted fw-normal" style="font-size: 13.5px;">@sp.GiaGoc.Value.ToString("N0") đ</del>
+                                    <span class="badge rounded-0" style="background-color: #ffeae3; color: #d97b54; font-size: 11px; font-weight: 700;">-@pctGiam%</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="porto-product-price">@sp.GiaBan.ToString("N0") đ</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section id="danh-muc" class="container-porto">
+    <h2 class="porto-section-title">Mua sắm theo danh mục</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
+        @for (int i = 0; i < danhMucs.Count; i++)
+        {
+            var dm = danhMucs[i];
+            var imgUrl = anhDanhMucMacDinh[i % anhDanhMucMacDinh.Length];
+            <div class="col">
+                <a asp-action="DanhMuc" asp-route-maDanhMuc="@dm.MaDanhMuc" class="porto-cat-card">
+                    <img src="@imgUrl" alt="@dm.TenDanhMuc" />
+                    <div class="porto-cat-pill">@dm.TenDanhMuc</div>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<div class="porto-marquee-wrap">
+    <div class="porto-marquee-track">
+        <span>SẢN PHẨM NỔI BẬT &mdash; NỘI THẤT DAKO &mdash; BỘ SƯU TẬP MỚI NHẤT &mdash; THIẾT KẾ HIỆN ĐẠI &mdash;</span>
+        <span>SẢN PHẨM NỔI BẬT &mdash; NỘI THẤT DAKO &mdash; BỘ SƯU TẬP MỚI NHẤT &mdash; THIẾT KẾ HIỆN ĐẠI &mdash;</span>
+    </div>
+</div>
+
+@if (spNoiBatLon != null)
+{
+    var anhLon = spNoiBatLon.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+        ?? spNoiBatLon.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+        ?? "/uploads/products/shop49-prodcut1-1-560x560.jpg";
+
+    <section class="container-porto mb-5">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="porto-product-card h-100 d-flex flex-column">
+                    <div class="porto-product-img flex-grow-1" style="aspect-ratio: 4 / 5;">
+                        <span class="porto-label-green">HOT</span>
+                        <a asp-action="ChiTiet" asp-route-id="@spNoiBatLon.MaSanPham">
+                            <img src="@anhLon" alt="@spNoiBatLon.TenSanPham" />
+                        </a>
+                    </div>
+                    <div class="pt-3">
+                        <span class="porto-product-cat mt-0">@spNoiBatLon.DanhMuc?.TenDanhMuc</span>
+                        <h3 class="porto-product-title fs-5">
+                            <a asp-action="ChiTiet" asp-route-id="@spNoiBatLon.MaSanPham">@spNoiBatLon.TenSanPham</a>
+                        </h3>
+                        <div class="porto-stars mb-2">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        @if (spNoiBatLon.GiaGoc.HasValue && spNoiBatLon.GiaGoc.Value > spNoiBatLon.GiaBan)
+                        {
+                            int pctGiam = (int)Math.Round((1m - (spNoiBatLon.GiaBan / spNoiBatLon.GiaGoc.Value)) * 100m);
+                            <div class="porto-product-price fs-5 mb-3 d-flex flex-wrap align-items-center gap-2">
+                                <span style="color: #d97b54;">@spNoiBatLon.GiaBan.ToString("N0") đ</span>
+                                <del class="text-muted fw-normal fs-6">@spNoiBatLon.GiaGoc.Value.ToString("N0") đ</del>
+                                <span class="badge rounded-0" style="background-color: #ffeae3; color: #d97b54; font-size: 11px; font-weight: 700;">-@pctGiam%</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="porto-product-price fs-5 mb-3">@spNoiBatLon.GiaBan.ToString("N0") đ</div>
+                        }
+                        <a asp-controller="Home" asp-action="DanhMuc" asp-route-maDanhMuc="@spNoiBatLon.MaDanhMuc" class="btn btn-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 11.5px; letter-spacing: 0.08em;">
+                            Xem danh mục <i class="fa-solid fa-angle-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="row row-cols-2 row-cols-md-4 g-3">
+                    @foreach (var sp in dsSpNoiBatNho)
+                    {
+                        var anhNho = sp.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+                        ?? sp.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+                        ?? "/uploads/products/shop49-prodcut2-1-560x560.jpg";
+
+                        <div class="col">
+                            <div class="porto-product-card">
+                                <div class="porto-product-img">
+                                    <span class="porto-label-green">HOT</span>
+                                    <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">
+                                        <img src="@anhNho" alt="@sp.TenSanPham" />
+                                    </a>
+                                    <div class="porto-hover-actions">
+                                        <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-circle-btn" title="Xem chi tiết">
+                                            <i class="fa-solid fa-magnifying-glass"></i>
+                                        </a>
+                                    </div>
+                                    <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-add-bar">
+                                        <i class="fa-solid fa-arrow-right"></i> Xem chi tiết
+                                    </a>
+                                </div>
+                                <div>
+                                    <span class="porto-product-cat">@sp.DanhMuc?.TenDanhMuc</span>
+                                    <h3 class="porto-product-title">
+                                        <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">@sp.TenSanPham</a>
+                                    </h3>
+                                    <div class="porto-stars mb-1">
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                        <i class="fa-solid fa-star"></i>
+                                    </div>
+                                    @if (sp.GiaGoc.HasValue && sp.GiaGoc.Value > sp.GiaBan)
+                                    {
+                                        int pctGiam = (int)Math.Round((1m - (sp.GiaBan / sp.GiaGoc.Value)) * 100m);
+                                        <div class="porto-product-price d-flex flex-wrap align-items-center gap-1" style="font-size: 15px;">
+                                            <span style="color: #d97b54;">@sp.GiaBan.ToString("N0") đ</span>
+                                            <del class="text-muted fw-normal" style="font-size: 12px;">@sp.GiaGoc.Value.ToString("N0") đ</del>
+                                            <span class="badge rounded-0" style="background-color: #ffeae3; color: #d97b54; font-size: 10px; font-weight: 700;">-@pctGiam%</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="porto-product-price" style="font-size: 15px;">@sp.GiaBan.ToString("N0") đ</div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<section class="container-porto">
+    <h2 class="porto-section-title">Thương hiệu nổi bật</h2>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+        @{
+            var brandImgs = new[] {
+        "/uploads/products/shop49-brand-1.png",
+        "/uploads/products/shop49-brand-2.png",
+        "/uploads/products/shop49-brand-3.png",
+        "/uploads/products/shop49-brand-4.png",
+        "/uploads/products/shop49-brand-5.png",
+        "/uploads/products/shop49-brand-6.png"
+        };
+        }
+        @foreach (var bImg in brandImgs)
+        {
+            <div class="col">
+                <a asp-action="DanhMuc" class="porto-brand-box">
+                    <img src="@bImg" alt="Thương hiệu" style="max-height: 44px; max-width: 100%; object-fit: contain;" />
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="container-porto">
+    <h2 class="porto-section-title">Bộ sưu tập không gian</h2>
+    <div class="row g-0 porto-collection-wrap align-items-center">
+        <div class="col-lg-6 position-relative">
+            <img src="/uploads/products/shop49-bg-1.jpg" alt="Bộ sưu tập nội thất" class="img-fluid w-100" style="min-height: 480px; object-fit: cover;" />
+            <span class="hotspot-dot" style="left: 56%; top: 44%;" title="Ghế thư giãn"></span>
+            <span class="hotspot-dot" style="left: 72%; top: 58%;" title="Bàn trà gỗ sồi"></span>
+        </div>
+        <div class="col-lg-6 p-4 p-lg-5 text-center">
+            <div class="mx-auto" style="max-width: 340px;">
+                @if (spNoiBatLon != null)
+                {
+                    var anhBoSuuTap = spNoiBatLon.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+                    ?? spNoiBatLon.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+                    ?? "/uploads/products/shop49-prodcut2-1-560x560.jpg";
+
+                    <a asp-action="ChiTiet" asp-route-id="@spNoiBatLon.MaSanPham" class="d-block mb-3">
+                        <img src="@anhBoSuuTap" alt="@spNoiBatLon.TenSanPham" class="img-fluid w-100" style="aspect-ratio: 1 / 1; object-fit: cover;" />
+                    </a>
+                    <div class="text-start">
+                        <span class="porto-product-cat mt-0">@spNoiBatLon.DanhMuc?.TenDanhMuc</span>
+                        <h4 class="fw-semibold mb-1 fs-5">
+                            <a asp-action="ChiTiet" asp-route-id="@spNoiBatLon.MaSanPham" class="text-dark text-decoration-none">@spNoiBatLon.TenSanPham</a>
+                        </h4>
+                        <div class="porto-stars mb-2">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        @if (spNoiBatLon.GiaGoc.HasValue && spNoiBatLon.GiaGoc.Value > spNoiBatLon.GiaBan)
+                        {
+                            int pctGiam = (int)Math.Round((1m - (spNoiBatLon.GiaBan / spNoiBatLon.GiaGoc.Value)) * 100m);
+                            <div class="porto-product-price mb-3 d-flex flex-wrap align-items-center gap-2">
+                                <span style="color: #d97b54;">@spNoiBatLon.GiaBan.ToString("N0") đ</span>
+                                <del class="text-muted fw-normal" style="font-size: 13.5px;">@spNoiBatLon.GiaGoc.Value.ToString("N0") đ</del>
+                                <span class="badge rounded-0" style="background-color: #ffeae3; color: #d97b54; font-size: 11px; font-weight: 700;">-@pctGiam%</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="porto-product-price mb-3">@spNoiBatLon.GiaBan.ToString("N0") đ</div>
+                        }
+                        <a asp-action="ChiTiet" asp-route-id="@spNoiBatLon.MaSanPham" class="btn btn-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 11.5px; letter-spacing: 0.1em;">
+                            Mua ngay <i class="fa-solid fa-angle-right ms-2"></i>
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <span class="porto-product-cat">PHÒNG KHÁCH HIỆN ĐẠI</span>
+                    <h3 class="fw-semibold mb-3">Không gian sống tối giản &amp; ấm cúng</h3>
+                    <p class="text-muted small mb-4">Khám phá những thiết kế nội thất tinh tế, hài hòa giữa công năng và thẩm mỹ giúp nâng tầm không gian sống của gia đình bạn.</p>
+                    <a asp-controller="Home" asp-action="DanhMuc" class="btn btn-dark rounded-0 px-4 py-3 text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.1em;">
+                        Mua ngay <i class="fa-solid fa-angle-right ms-3"></i>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (dsBanChay.Any())
+{
+    <section id="ban-chay" class="container-porto">
+        <h2 class="porto-section-title">Sản phẩm bán chạy</h2>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-4">
+            @foreach (var sp in dsBanChay)
+            {
+                var anhChinh = sp.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+                ?? sp.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+                ?? "/uploads/products/shop49-prodcut1-1-560x560.jpg";
+
+                <div class="col">
+                    <div class="porto-product-card">
+                        <div class="porto-product-img">
+                            <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">
+                                <img src="@anhChinh" alt="@sp.TenSanPham" />
+                            </a>
+                            <div class="porto-hover-actions">
+                                <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-circle-btn" title="Xem chi tiết">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </a>
+                            </div>
+                            <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham" class="porto-add-bar">
+                                <i class="fa-solid fa-arrow-right"></i> Xem chi tiết
+                            </a>
+                        </div>
+                        <div>
+                            <span class="porto-product-cat">@sp.DanhMuc?.TenDanhMuc</span>
+                            <h3 class="porto-product-title">
+                                <a asp-action="ChiTiet" asp-route-id="@sp.MaSanPham">@sp.TenSanPham</a>
+                            </h3>
+                            <div class="porto-stars mb-1">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            @if (sp.GiaGoc.HasValue && sp.GiaGoc.Value > sp.GiaBan)
+                            {
+                                int pctGiam = (int)Math.Round((1m - (sp.GiaBan / sp.GiaGoc.Value)) * 100m);
+                                <div class="porto-product-price d-flex flex-wrap align-items-center gap-2">
+                                    <span style="color: #d97b54;">@sp.GiaBan.ToString("N0") đ</span>
+                                    <del class="text-muted fw-normal" style="font-size: 13.5px;">@sp.GiaGoc.Value.ToString("N0") đ</del>
+                                    <span class="badge rounded-0" style="background-color: #ffeae3; color: #d97b54; font-size: 11px; font-weight: 700;">-@pctGiam%</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="porto-product-price">@sp.GiaBan.ToString("N0") đ</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="container-porto mt-5 pt-3">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <a asp-controller="Home" asp-action="DanhMuc" class="promo-split-left d-block h-100">
+                <img src="/uploads/products/shop49-banner-7.jpg" alt="Mega Sale DAKO" class="w-100 h-100" style="min-height: 260px; max-height: 300px; object-fit: cover;" />
+            </a>
+        </div>
+        <div class="col-lg-6">
+            <div class="promo-split-right h-100">
+                <img src="/uploads/products/shop49-newsletter.jpg" alt="Nội thất DAKO" class="w-100 h-100" style="min-height: 260px; max-height: 300px; object-fit: cover;" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container-porto mt-5 pt-3">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <h2 class="fw-semibold text-uppercase mb-0" style="font-size: 1.2rem; letter-spacing: 0.1em;">Theo dõi chúng tôi</h2>
+        <span class="bg-dark text-white px-2 py-1 fw-semibold" style="font-size: 11px;">@@DAKO.NOITHAT</span>
+    </div>
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3">
+        @{
+            var igImgs = new[] {
+        "/uploads/products/shop49-instagram-1.jpg",
+        "/uploads/products/shop49-instagram-2.jpg",
+        "/uploads/products/shop49-instagram-3.jpg",
+        "/uploads/products/shop49-instagram-4.jpg",
+        "/uploads/products/shop49-instagram-5.jpg",
+        "/uploads/products/shop49-instagram-6.jpg"
+        };
+        }
+        @foreach (var img in igImgs)
+        {
+            <div class="col">
+                <a href="#" class="porto-ig-item">
+                    <img src="@img" alt="DAKO Instagram" />
+                    <div class="ig-overlay"><i class="fa-brands fa-instagram"></i></div>
+                </a>
+            </div>
+        }
+    </div>
+</section>

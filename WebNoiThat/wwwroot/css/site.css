@@ -1,0 +1,1035 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --dako-dark: #222529;
+    --dako-black: #111111;
+    --dako-accent: #d97b54;
+    --dako-cream: #f2f1ef;
+    --dako-border: #e7e7e7;
+    --dako-muted: #777777;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
+    background-color: #ffffff;
+    color: var(--dako-dark);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+main {
+    flex: 1;
+}
+
+.container-porto,
+.container {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding-left: 30px !important;
+    padding-right: 30px !important;
+}
+
+@media (max-width: 991px) {
+    .container-porto,
+    .container {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+}
+
+.porto-topbar {
+    background-color: var(--dako-cream);
+    color: #3e3e3e;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+    .porto-topbar a {
+        color: var(--dako-dark);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+        .porto-topbar a:hover {
+            color: var(--dako-accent);
+        }
+
+.porto-logo {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--dako-black);
+    line-height: 1;
+}
+
+    .porto-logo span {
+        color: var(--dako-black);
+    }
+
+.porto-search {
+    display: flex;
+    align-items: center;
+    background-color: #f4f4f4;
+    border-radius: 999px;
+    padding: 0 10px 0 18px;
+    height: 44px;
+    max-width: 340px;
+}
+
+    .porto-search input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        font-size: 13.5px;
+        color: var(--dako-dark);
+    }
+
+        .porto-search input::placeholder {
+            color: #777777;
+        }
+
+    .porto-search .btn-icon {
+        border: none;
+        background: transparent;
+        padding: 6px 8px;
+        color: #555;
+        cursor: pointer;
+        font-size: 16px;
+        transition: color 0.2s;
+    }
+
+        .porto-search .btn-icon:hover {
+            color: var(--dako-black);
+        }
+
+.porto-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--dako-dark);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+    .porto-action:hover {
+        color: var(--dako-accent);
+    }
+
+    .porto-action i {
+        font-size: 1.25rem;
+    }
+
+.porto-divider {
+    width: 1px;
+    height: 28px;
+    background-color: var(--dako-cream);
+}
+
+.porto-badge {
+    position: absolute;
+    top: -6px;
+    right: -9px;
+    background: var(--dako-dark);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.porto-nav {
+    border-top: 1px solid var(--dako-cream);
+}
+
+.porto-nav-link {
+    color: var(--dako-dark);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14.5px;
+    padding: 16px 0;
+    position: relative;
+    transition: color 0.2s;
+}
+
+    .porto-nav-link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 10px;
+        width: 0;
+        height: 2px;
+        background-color: var(--dako-dark);
+        transition: width 0.25s ease;
+    }
+
+    .porto-nav-link:hover::after,
+    .porto-nav-link.active::after {
+        width: 100%;
+    }
+
+    .porto-nav-link.sale-link {
+        color: var(--dako-accent);
+    }
+
+        .porto-nav-link.sale-link::after {
+            background-color: var(--dako-accent);
+        }
+
+.hero-bento {
+    display: grid;
+    grid-template-columns: 2fr 4fr 6fr;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 20px;
+    width: 100%;
+    aspect-ratio: 1380 / 580;
+    overflow: hidden;
+}
+
+.hero-right-stack {
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.bento-box {
+    position: relative;
+    overflow: hidden;
+    display: block;
+    text-decoration: none;
+    padding: 0;
+    height: 100%;
+    min-height: 0;
+    background-color: var(--dako-cream);
+}
+
+    .bento-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.45s ease;
+    }
+
+    .bento-box:hover img {
+        transform: scale(1.03);
+    }
+
+.bento-left-promo,
+.bento-center-sofa,
+.bento-right-1,
+.bento-right-2,
+.bento-right-3 {
+    padding: 0;
+}
+
+@media (max-width: 991px) {
+    .hero-bento {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        aspect-ratio: auto;
+        height: auto;
+        overflow: visible;
+    }
+
+    .hero-right-stack {
+        grid-template-rows: repeat(3, auto);
+        height: auto;
+        overflow: visible;
+    }
+
+    .bento-box {
+        height: auto;
+        min-height: 220px;
+    }
+}
+
+.porto-section-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding-top: 2.8rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1.5rem;
+    border-top: 1px solid var(--dako-cream);
+    color: var(--dako-dark);
+}
+
+.porto-product-card {
+    background: #fff;
+    transition: all 0.25s ease;
+}
+
+.porto-product-img {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: #f8f7f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+    .porto-product-img > a:first-of-type {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .porto-product-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+        transition: transform 0.4s ease;
+    }
+
+.porto-product-card:hover .porto-product-img img {
+    transform: scale(1.06);
+}
+
+.porto-label-hot {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #e27c7c;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    z-index: 2;
+}
+
+.porto-label-green {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #62b959;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    z-index: 2;
+}
+
+.porto-stars {
+    color: #d4d4d4;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.porto-hover-actions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    opacity: 0;
+    transform: translateX(8px);
+    transition: all 0.25s ease;
+    z-index: 2;
+}
+
+.porto-product-card:hover .porto-hover-actions {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.porto-circle-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid var(--dako-border);
+    color: var(--dako-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+    .porto-circle-btn:hover {
+        background: var(--dako-dark);
+        color: #fff;
+        border-color: var(--dako-dark);
+    }
+
+.porto-add-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 42px;
+    background: var(--dako-dark);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    opacity: 0;
+    transform: translateY(100%);
+    transition: all 0.25s ease;
+    border: none;
+    width: 100%;
+}
+
+.porto-product-card:hover .porto-add-bar {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.porto-add-bar:hover {
+    background: var(--dako-black);
+    color: #fff;
+}
+
+.porto-product-cat {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    color: #999999;
+    letter-spacing: 0.04em;
+    display: block;
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+
+.porto-product-title {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+    .porto-product-title a {
+        color: var(--dako-dark);
+        text-decoration: none;
+    }
+
+        .porto-product-title a:hover {
+            color: var(--dako-accent);
+        }
+
+.porto-product-price {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--dako-black);
+}
+
+.porto-cat-card {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    display: block;
+    background: #f4f4f4;
+}
+
+    .porto-cat-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .porto-cat-card:hover img {
+        transform: scale(1.07);
+    }
+
+.porto-cat-pill {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 16px;
+    background-color: var(--dako-dark);
+    color: #fff;
+    border-radius: 25px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color 0.2s;
+}
+
+.porto-cat-card:hover .porto-cat-pill {
+    background-color: var(--dako-accent);
+}
+
+.porto-marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--dako-cream);
+    border-bottom: 1px solid var(--dako-cream);
+    padding: 18px 0;
+    margin: 2.5rem 0;
+}
+
+.porto-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: dakoMarquee 28s linear infinite;
+}
+
+    .porto-marquee-track span {
+        font-size: 1.2rem;
+        font-weight: 300;
+        letter-spacing: 0.12em;
+        color: var(--dako-dark);
+        white-space: nowrap;
+        padding-right: 24px;
+    }
+
+@keyframes dakoMarquee {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.porto-brand-box {
+    background-color: var(--dako-cream);
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #444;
+    font-size: 15px;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+    .porto-brand-box:hover {
+        background-color: #e6e3dd;
+        color: var(--dako-black);
+    }
+
+.porto-collection-wrap {
+    background-color: var(--dako-cream);
+}
+
+.hotspot-dot {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+}
+
+    .hotspot-dot::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.85);
+        animation: hotspotPulse 2s infinite;
+    }
+
+@keyframes hotspotPulse {
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(2.1);
+    }
+}
+
+.promo-split-left,
+.promo-split-right {
+    overflow: hidden;
+    background-color: #5e7282;
+    min-height: 260px;
+}
+
+    .promo-split-left img,
+    .promo-split-right img {
+        transition: transform 0.45s ease;
+    }
+
+    .promo-split-left:hover img,
+    .promo-split-right:hover img {
+        transform: scale(1.03);
+    }
+
+.porto-ig-item {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    display: block;
+}
+
+    .porto-ig-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s ease;
+    }
+
+    .porto-ig-item .ig-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(17, 17, 17, 0.35);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+    }
+
+    .porto-ig-item:hover img {
+        transform: scale(1.06);
+    }
+
+    .porto-ig-item:hover .ig-overlay {
+        opacity: 1;
+    }
+
+.porto-footer {
+    background-color: var(--dako-cream);
+    color: #555555;
+    padding-top: 3.8rem;
+    padding-bottom: 2.2rem;
+    margin-top: 4rem;
+    font-size: 14px;
+}
+
+    .porto-footer h6 {
+        font-size: 14.5px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dako-dark);
+        margin-bottom: 1.25rem;
+    }
+
+    .porto-footer a {
+        color: #555555;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+        .porto-footer a:hover {
+            color: var(--dako-black);
+        }
+
+    .porto-footer .newsletter-input {
+        height: 48px;
+        border-radius: 0;
+        border: 1px solid #ded9d1;
+        font-size: 13px;
+        padding-left: 18px;
+    }
+
+    .porto-footer .newsletter-btn {
+        height: 48px;
+        border-radius: 0;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0 22px;
+        white-space: nowrap;
+    }
+
+.payment-pill {
+    display: inline-block;
+    background-color: #ded9d1;
+    color: var(--dako-dark);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 12px;
+    letter-spacing: 0.06em;
+    margin-left: 4px;
+}
+
+.thumb-img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    background-color: #f8f7f5;
+    padding: 6px;
+    cursor: pointer;
+    border: 2px solid #e7e7e7;
+    transition: border-color 0.2s;
+}
+
+    .thumb-img:hover, .thumb-img.active {
+        border-color: var(--dako-accent);
+    }
+
+.mega-item {
+    position: static;
+}
+
+    .mega-item .porto-nav-link {
+        display: inline-block;
+    }
+
+.mega-dropdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: #ffffff;
+    border-top: 1px solid var(--dako-cream);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 1000;
+}
+
+.mega-item:hover .mega-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.mega-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--dako-dark);
+    margin-bottom: 14px;
+}
+
+.mega-list li {
+    margin-bottom: 10px;
+}
+
+.mega-list a {
+    color: #555;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+    .mega-list a:hover {
+        color: var(--dako-accent);
+    }
+
+.mega-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f4f4f4;
+    color: var(--dako-dark);
+    text-decoration: none;
+    padding: 12px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    transition: background 0.2s;
+}
+
+    .mega-btn:hover {
+        background: #e9e9e9;
+        color: var(--dako-black);
+    }
+
+    .mega-btn.sale {
+        color: var(--dako-accent);
+    }
+
+.mega-shop-link {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--dako-dark);
+    text-decoration: none;
+}
+
+    .mega-shop-link:hover {
+        color: var(--dako-accent);
+    }
+
+.category-hero-banner {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    background-color: var(--dako-cream);
+    min-height: 240px;
+    overflow: hidden;
+    position: relative;
+}
+
+.category-hero-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 50px;
+    z-index: 2;
+}
+
+.category-hero-title {
+    font-size: 2.3rem;
+    letter-spacing: -0.02em;
+    color: var(--dako-black);
+}
+
+.category-hero-img {
+    position: relative;
+    overflow: hidden;
+    border-bottom-left-radius: 220px 140px;
+    border-top-left-radius: 60px 140px;
+}
+
+    .category-hero-img img {
+        width: 100%;
+        height: 100%;
+        max-height: 270px;
+        object-fit: cover;
+    }
+
+@media (max-width: 767px) {
+    .category-hero-banner {
+        grid-template-columns: 1fr;
+    }
+
+    .category-hero-content {
+        padding: 24px;
+    }
+
+    .category-hero-img {
+        border-radius: 0;
+    }
+}
+
+.sidebar-toggle-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dako-dark);
+    cursor: pointer;
+}
+
+    .sidebar-toggle-btn i {
+        font-size: 11px;
+        color: #777;
+    }
+
+.sidebar-search {
+    display: flex;
+    align-items: center;
+    background: #f4f4f4;
+    border-radius: 999px;
+    padding: 4px 12px;
+}
+
+    .sidebar-search input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        font-size: 13px;
+        padding: 4px 6px;
+    }
+
+.sidebar-cat-list li,
+.sidebar-color-list li {
+    margin-bottom: 9px;
+}
+
+.sidebar-cat-list a {
+    color: #555;
+    text-decoration: none;
+    font-size: 13.5px;
+    transition: color 0.2s;
+}
+
+    .sidebar-cat-list a:hover,
+    .sidebar-cat-list a.active {
+        color: var(--dako-black);
+        font-weight: 600;
+    }
+
+.sidebar-color-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #555;
+    text-decoration: none;
+    font-size: 13.5px;
+}
+
+    .sidebar-color-list a:hover,
+    .sidebar-color-list a.active {
+        color: var(--dako-black);
+        font-weight: 600;
+    }
+
+.color-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid #d4d4d4;
+    display: inline-block;
+}
+
+.size-pill {
+    min-width: 38px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--dako-border);
+    color: #555;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+    .size-pill:hover,
+    .size-pill.active {
+        border-color: var(--dako-dark);
+        background-color: var(--dako-dark);
+        color: #ffffff;
+    }
+
+.shop-select {
+    border-radius: 0;
+    border-color: var(--dako-border);
+    font-size: 13px;
+    color: var(--dako-dark);
+    width: auto;
+    min-width: 165px;
+    cursor: pointer;
+}
+
+    .shop-select:focus {
+        box-shadow: none;
+        border-color: var(--dako-dark);
+    }
+
+.view-toggle-btn {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--dako-border);
+    background: #ffffff;
+    color: #888888;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+    .view-toggle-btn:hover,
+    .view-toggle-btn.active {
+        border-color: var(--dako-dark);
+        color: var(--dako-dark);
+        background: #f8f8f8;
+    }
+
+.view-grid .porto-product-desc,
+.view-grid .porto-list-actions {
+    display: none;
+}
+
+.view-list .porto-product-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--dako-border);
+}
+
+.view-list .porto-product-img {
+    width: 240px;
+    min-width: 240px;
+    aspect-ratio: 1 / 1;
+}
+
+.view-list .porto-add-bar,
+.view-list .porto-hover-actions {
+    display: none;
+}
+
+.view-list .porto-product-body {
+    flex: 1;
+}
+
+.view-list .porto-product-cat {
+    margin-top: 0;
+}
+
+.view-list .porto-product-title {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.view-list .porto-product-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 680px;
+}
+
+.view-list .porto-list-actions {
+    display: block;
+}
+
+@media (max-width: 575px) {
+    .view-list .porto-product-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .view-list .porto-product-img {
+        width: 100%;
+        min-width: 100%;
+    }
+}

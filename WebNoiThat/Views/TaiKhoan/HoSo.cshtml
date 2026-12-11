@@ -1,0 +1,536 @@
+﻿@model WebNoiThat.Models.NguoiDung
+@{
+    ViewData["Title"] = "Tài khoản của tôi";
+    string tab = ViewBag.Tab as string ?? "thong-tin";
+    string trangThaiLoc = ViewBag.TrangThai as string ?? "all";
+    var donHangs = ViewBag.DonHangs as List<WebNoiThat.Models.DonHang> ?? new List<WebNoiThat.Models.DonHang>();
+    var daDanhGia = ViewBag.DaDanhGia as HashSet<string> ?? new HashSet<string>();
+    var danhGiaCuaToi = ViewBag.DanhGiaCuaToi as List<WebNoiThat.Models.DanhGia> ?? new List<WebNoiThat.Models.DanhGia>();
+    int tongDon = ViewBag.TongDon is int td ? td : 0;
+    decimal tongChiTieu = ViewBag.TongChiTieu is decimal tc ? tc : 0;
+    bool laQuanTri = User.IsInRole("QuanTri");
+
+    string BadgeTrangThai(string st) => st switch
+    {
+        "Hoàn thành" => "bg-success",
+        "Đã thanh toán" => "bg-primary",
+        "Đang giao hàng" => "bg-info text-dark",
+        "Đã hủy" => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+}
+
+<style>
+    .acc-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        color: #222529;
+        text-decoration: none;
+        font-size: 13.5px;
+        font-weight: 500;
+        border-bottom: 1px solid #eceae6;
+        transition: all 0.2s;
+    }
+
+        .acc-menu-item:hover {
+            background: #f8f7f5;
+            color: #d97b54;
+        }
+
+        .acc-menu-item.active {
+            background: #222529;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+    .acc-filter-btn {
+        padding: 6px 14px;
+        border: 1px solid #ddd9d2;
+        background: #ffffff;
+        color: #444;
+        font-size: 12.5px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+        .acc-filter-btn:hover,
+        .acc-filter-btn.active {
+            background: #222529;
+            border-color: #222529;
+            color: #ffffff;
+        }
+
+    .star-picker {
+        display: inline-flex;
+        gap: 6px;
+        font-size: 26px;
+        cursor: pointer;
+    }
+
+        .star-picker i {
+            color: #d8d4cd;
+            transition: color 0.15s;
+        }
+
+            .star-picker i.on {
+                color: #e0a82e;
+            }
+</style>
+
+<section class="container-porto py-4 py-lg-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-dark">Trang chủ</a></li>
+            <li class="breadcrumb-item active">Tài khoản của tôi</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-3">
+            <div class="bg-white border" style="border-color: #eceae6 !important;">
+                <div class="p-4 text-center border-bottom" style="background: #f8f7f5; border-color: #eceae6 !important;">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-dark text-white fw-bold mb-2" style="width: 56px; height: 56px; font-size: 18px;">
+                        @(string.IsNullOrWhiteSpace(Model.HoTen) ? "DK" : Model.HoTen.Trim().Split(' ').Last()[0].ToString().ToUpper())
+                    </div>
+                    <h6 class="fw-bold mb-1">@Model.HoTen</h6>
+                    <div class="small text-muted text-break">@Model.Email</div>
+                    @if (!laQuanTri)
+                    {
+                        <div class="row g-2 mt-3 pt-3 border-top small">
+                            <div class="col-4 border-end">
+                                <div class="fw-bold">@tongDon</div>
+                                <div class="text-muted" style="font-size: 11px;">Đơn hàng</div>
+                            </div>
+                            <div class="col-4 border-end">
+                                <div class="fw-bold" style="color: #d97b54;">@Model.DiemTichLuy</div>
+                                <div class="text-muted" style="font-size: 11px;">Điểm</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold">@tongChiTieu.ToString("N0")đ</div>
+                                <div class="text-muted" style="font-size: 11px;">Chi tiêu</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <nav>
+                    <a asp-action="HoSo" asp-route-tab="thong-tin" class="acc-menu-item @(tab == "thong-tin" ? "active" : "")">
+                        <i class="fa-regular fa-user" style="width: 18px;"></i>Thông tin cá nhân
+                    </a>
+                    @if (!laQuanTri)
+                    {
+                        <a asp-action="HoSo" asp-route-tab="don-hang" class="acc-menu-item @(tab == "don-hang" ? "active" : "")">
+                            <i class="fa-solid fa-box-open" style="width: 18px;"></i>Lịch sử đặt hàng
+                        </a>
+                        <a asp-action="HoSo" asp-route-tab="danh-gia" class="acc-menu-item @(tab == "danh-gia" ? "active" : "")">
+                            <i class="fa-regular fa-star" style="width: 18px;"></i>Đánh giá của tôi (@danhGiaCuaToi.Count)
+                        </a>
+                    }
+                    <a asp-action="HoSo" asp-route-tab="mat-khau" class="acc-menu-item @(tab == "mat-khau" ? "active" : "")">
+                        <i class="fa-solid fa-lock" style="width: 18px;"></i>Đổi mật khẩu
+                    </a>
+                    @if (!laQuanTri)
+                    {
+                        <a asp-controller="Home" asp-action="YeuThich" class="acc-menu-item">
+                            <i class="fa-regular fa-heart" style="width: 18px;"></i>Sản phẩm yêu thích
+                        </a>
+                    }
+                    <a asp-action="DangXuat" class="acc-menu-item text-danger border-bottom-0">
+                        <i class="fa-solid fa-right-from-bracket" style="width: 18px;"></i>Đăng xuất
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            @if (tab == "thong-tin")
+            {
+                <div class="bg-white border p-4" style="border-color: #eceae6 !important;">
+                    <h5 class="fw-bold text-uppercase mb-3 pb-2 border-bottom" style="letter-spacing: 0.06em;">Thông tin cá nhân</h5>
+
+                    @if (TempData["ProfileSuccess"] != null)
+                    {
+                        <div class="alert alert-success rounded-0 small mb-3"><i class="fa-solid fa-circle-check me-2"></i>@TempData["ProfileSuccess"]</div>
+                    }
+                    @if (TempData["ProfileError"] != null)
+                    {
+                        <div class="alert alert-danger rounded-0 small mb-3"><i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["ProfileError"]</div>
+                    }
+
+                    <form asp-action="CapNhatHoSo" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                <input type="text" name="hoTen" class="form-control rounded-0" value="@Model.HoTen" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Email đăng nhập</label>
+                                <input type="email" class="form-control rounded-0 bg-light" value="@Model.Email" readonly />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Số điện thoại</label>
+                                <input type="tel" name="soDienThoai" class="form-control rounded-0" value="@(Model.SoDienThoai ?? "")" placeholder="Nhập số điện thoại" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Ngày tham gia</label>
+                                <input type="text" class="form-control rounded-0 bg-light" value="@Model.NgayTao.ToString("dd/MM/yyyy")" readonly />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Địa chỉ giao hàng mặc định</label>
+                                <textarea name="diaChi" class="form-control rounded-0" rows="3" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố">@(Model.DiaChi ?? "")</textarea>
+                            </div>
+                            <div class="col-12 pt-2">
+                                <button type="submit" class="btn btn-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em;">
+                                    Lưu thay đổi
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            }
+            else if (tab == "mat-khau")
+            {
+                <div class="bg-white border p-4" style="border-color: #eceae6 !important;">
+                    <h5 class="fw-bold text-uppercase mb-3 pb-2 border-bottom" style="letter-spacing: 0.06em;">Đổi mật khẩu</h5>
+
+                    @if (TempData["PassSuccess"] != null)
+                    {
+                        <div class="alert alert-success rounded-0 small mb-3"><i class="fa-solid fa-circle-check me-2"></i>@TempData["PassSuccess"]</div>
+                    }
+                    @if (TempData["PassError"] != null)
+                    {
+                        <div class="alert alert-danger rounded-0 small mb-3"><i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["PassError"]</div>
+                    }
+
+                    <form asp-action="DoiMatKhau" method="post" style="max-width: 480px;">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Mật khẩu hiện tại <span class="text-danger">*</span></label>
+                            <input type="password" name="matKhauCu" class="form-control rounded-0" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Mật khẩu mới (tối thiểu 6 ký tự) <span class="text-danger">*</span></label>
+                            <input type="password" name="matKhauMoi" class="form-control rounded-0" minlength="6" required />
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Xác nhận mật khẩu mới <span class="text-danger">*</span></label>
+                            <input type="password" name="xacNhanMatKhau" class="form-control rounded-0" minlength="6" required />
+                        </div>
+                        <button type="submit" class="btn btn-dark rounded-0 px-4 py-2 text-uppercase fw-semibold" style="font-size: 12px; letter-spacing: 0.08em;">
+                            Cập nhật mật khẩu
+                        </button>
+                    </form>
+                </div>
+            }
+            else if (tab == "danh-gia")
+            {
+                <div class="bg-white border p-4" style="border-color: #eceae6 !important;">
+                    <h5 class="fw-bold text-uppercase mb-3 pb-2 border-bottom" style="letter-spacing: 0.06em;">Đánh giá của tôi (@danhGiaCuaToi.Count)</h5>
+
+                    @if (TempData["ReviewSuccess"] != null)
+                    {
+                        <div class="alert alert-success rounded-0 small mb-3"><i class="fa-solid fa-circle-check me-2"></i>@TempData["ReviewSuccess"]</div>
+                    }
+
+                    @if (!danhGiaCuaToi.Any())
+                    {
+                        <div class="text-center py-5" style="background: #f8f7f5;">
+                            <i class="fa-regular fa-star fs-1 text-secondary mb-3"></i>
+                            <h6 class="fw-semibold">Bạn chưa có đánh giá nào</h6>
+                            <p class="small text-muted mb-3">Sau khi đơn hàng hoàn thành, bạn có thể gửi đánh giá sản phẩm trong mục Lịch sử đặt hàng.</p>
+                            <a asp-action="HoSo" asp-route-tab="don-hang" asp-route-trangThai="Hoàn thành" class="btn btn-dark btn-sm rounded-0 px-4 py-2 text-uppercase">Xem đơn hoàn thành</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var dg in danhGiaCuaToi)
+                            {
+                                var sp = dg.SanPham;
+                                var anhSp = sp?.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+                                ?? sp?.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+                                ?? "/uploads/products/shop49-prodcut1-1-560x560.jpg";
+
+                                <div class="border p-3" style="border-color: #eceae6 !important;">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center pb-2 mb-3 border-bottom gap-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="small text-muted">Khách hàng:</span>
+                                            <strong class="text-dark">@(dg.NguoiDung?.HoTen ?? Model.HoTen)</strong>
+                                            <span class="badge bg-light text-success border rounded-0" style="font-size: 10.5px;">
+                                                <i class="fa-solid fa-circle-check me-1"></i>Đã mua hàng · #DK-@(1000 + dg.MaDonHang)
+                                            </span>
+                                        </div>
+                                        <span class="small text-muted">@dg.NgayTao.ToString("dd/MM/yyyy HH:mm")</span>
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-3 p-2 mb-3 border" style="background: #f8f7f5; border-color: #eceae6 !important;">
+                                        <div class="bg-white border d-flex align-items-center justify-content-center flex-shrink-0" style="width: 60px; height: 60px; padding: 4px;">
+                                            <img src="@anhSp" alt="" style="max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply;" />
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@dg.MaSanPham" class="fw-semibold text-dark text-decoration-none small d-block">
+                                                @(sp?.TenSanPham ?? $"Sản phẩm #{dg.MaSanPham}")
+                                            </a>
+                                            <div class="text-muted" style="font-size: 12px;">
+                                                @if (!string.IsNullOrWhiteSpace(sp?.MauSac))
+                                                {
+                                                    <span>Màu: @sp.MauSac</span>
+                                                }
+                                                @if (!string.IsNullOrWhiteSpace(sp?.KichThuoc))
+                                                {
+                                                    <span>@(string.IsNullOrWhiteSpace(sp?.MauSac) ? "" : " · ")@sp.KichThuoc</span>
+                                                }
+                                                @if (sp != null)
+                                                {
+                                                    <span> · <strong style="color: #d97b54;">@sp.GiaBan.ToString("N0") đ</strong></span>
+                                                }
+                                            </div>
+                                        </div>
+                                        <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@dg.MaSanPham" class="btn btn-outline-dark btn-sm rounded-0 text-nowrap" style="font-size: 11.5px;">
+                                            Xem sản phẩm
+                                        </a>
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <span class="small text-muted">Chất lượng:</span>
+                                        <span class="text-warning small">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="@(i <= dg.SoSao ? "fa-solid" : "fa-regular") fa-star"></i>
+                                            }
+                                        </span>
+                                        <span class="small fw-semibold text-dark">(@dg.SoSao/5 sao)</span>
+                                    </div>
+
+                                    <div class="small text-dark" style="line-height: 1.6;">
+                                        @dg.NoiDung
+                                    </div>
+
+                                    @if (!string.IsNullOrWhiteSpace(dg.HinhAnh))
+                                    {
+                                        <div class="mt-3">
+                                            <img src="@dg.HinhAnh" alt="Ảnh đánh giá" class="border" style="max-width: 180px; max-height: 180px; object-fit: cover; border-color: #eceae6 !important;" />
+                                        </div>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(dg.PhanHoiAdmin))
+                                    {
+                                        <div class="mt-3 p-3 border-start border-3 small" style="background: #f8f7f5; border-color: #d97b54 !important;">
+                                            <div class="fw-semibold text-dark mb-1">Phản hồi từ Nội Thất DAKO</div>
+                                            <div class="text-muted">@dg.PhanHoiAdmin</div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="bg-white border p-4" style="border-color: #eceae6 !important;">
+                    <h5 class="fw-bold text-uppercase mb-3 pb-2 border-bottom" style="letter-spacing: 0.06em;">Lịch sử đặt hàng</h5>
+
+                    @if (TempData["OrderSuccess"] != null)
+                    {
+                        <div class="alert alert-success rounded-0 small mb-3"><i class="fa-solid fa-circle-check me-2"></i>@TempData["OrderSuccess"]</div>
+                    }
+                    @if (TempData["OrderError"] != null)
+                    {
+                        <div class="alert alert-danger rounded-0 small mb-3"><i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["OrderError"]</div>
+                    }
+
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        @foreach (var st in new[] { "all", "Chờ xác nhận", "Đã thanh toán", "Đang giao hàng", "Hoàn thành", "Đã hủy" })
+                        {
+                            <a asp-action="HoSo" asp-route-tab="don-hang" asp-route-trangThai="@st" class="acc-filter-btn @(trangThaiLoc == st ? "active" : "")">
+                                @(st == "all" ? "Tất cả" : st)
+                            </a>
+                        }
+                    </div>
+
+                    @if (!donHangs.Any())
+                    {
+                        <div class="text-center py-5" style="background: #f8f7f5;">
+                            <i class="fa-solid fa-box-open fs-1 text-secondary mb-3"></i>
+                            <h6 class="fw-semibold">Chưa có đơn hàng nào</h6>
+                            <p class="small text-muted mb-3">Hãy khám phá các sản phẩm nội thất DAKO và đặt hàng ngay nhé.</p>
+                            <a asp-controller="Home" asp-action="DanhMuc" class="btn btn-dark btn-sm rounded-0 px-4 py-2 text-uppercase">Mua sắm ngay</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var dh in donHangs)
+                            {
+                                <div class="border p-3" style="border-color: #eceae6 !important;">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center pb-2 mb-3 border-bottom gap-2">
+                                        <div>
+                                            <span class="fw-bold me-2">#DK-@(1000 + dh.MaDonHang)</span>
+                                            <span class="small text-muted">@dh.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
+                                        </div>
+                                        <span class="badge @BadgeTrangThai(dh.TrangThai) rounded-0 px-2 py-1">@dh.TrangThai</span>
+                                    </div>
+
+                                    <div class="d-flex flex-column gap-2 mb-3">
+                                        @foreach (var ct in dh.ChiTietDonHangs)
+                                        {
+                                            var anhSp = ct.SanPham?.HinhAnhSanPhams.FirstOrDefault(h => h.LaAnhChinh)?.DuongDanAnh
+                                            ?? ct.SanPham?.HinhAnhSanPhams.FirstOrDefault()?.DuongDanAnh
+                                            ?? "/uploads/products/shop49-prodcut1-1-560x560.jpg";
+                                            var tenSp = ct.SanPham?.TenSanPham ?? $"Sản phẩm #{ct.MaSanPham}";
+                                            var keyDg = $"{dh.MaDonHang}_{ct.MaSanPham}";
+
+                                            <div class="d-flex align-items-center justify-content-between gap-3">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="border d-flex align-items-center justify-content-center flex-shrink-0" style="width: 54px; height: 54px; background: #f8f7f5; padding: 4px;">
+                                                        <img src="@anhSp" alt="" style="max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply;" />
+                                                    </div>
+                                                    <div>
+                                                        <a asp-controller="Home" asp-action="ChiTiet" asp-route-id="@ct.MaSanPham" class="small fw-semibold text-dark text-decoration-none">
+                                                            @tenSp
+                                                        </a>
+                                                        <div class="text-muted" style="font-size: 12px;">Số lượng: x@(ct.SoLuong) · Đơn giá: @ct.DonGia.ToString("N0") đ</div>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2 text-nowrap">
+                                                    <div class="small fw-semibold">@((ct.DonGia * ct.SoLuong).ToString("N0")) đ</div>
+                                                    @if (dh.TrangThai == "Hoàn thành")
+                                                    {
+                                                        if (daDanhGia.Contains(keyDg))
+                                                        {
+                                                            <a asp-action="HoSo" asp-route-tab="danh-gia" class="badge bg-light text-success border rounded-0 text-decoration-none" style="font-size: 11px;">
+                                                                <i class="fa-solid fa-check me-1"></i>Xem đánh giá
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button type="button"
+                                                                    class="btn btn-outline-dark btn-sm rounded-0"
+                                                                    style="font-size: 11.5px;"
+                                                                    onclick="moModalDanhGia(@dh.MaDonHang, @ct.MaSanPham, '@tenSp.Replace("'", "\\'")')">
+                                                                <i class="fa-regular fa-star me-1"></i>Đánh giá
+                                                            </button>
+                                                        }
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center pt-2 border-top gap-2">
+                                        <div class="small text-muted">
+                                            <i class="fa-solid fa-location-dot me-1"></i>@dh.TenNguoiNhan · @dh.SoDienThoaiNhan · @dh.DiaChiGiaoHang
+                                        </div>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="fw-bold" style="color: #d97b54;">Tổng: @dh.TongTien.ToString("N0") đ</div>
+                                            @if (dh.TrangThai == "Chờ xác nhận")
+                                            {
+                                                <form asp-action="HuyDonHang" method="post" class="m-0" onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?');">
+                                                    <input type="hidden" name="maDonHang" value="@dh.MaDonHang" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-0">Hủy đơn</button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="modalDanhGia" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-0 border-0 shadow">
+            <div class="modal-header border-bottom" style="background: #f8f7f5;">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0">Đánh giá sản phẩm</h5>
+                    <small id="dgTenSanPham" class="text-muted"></small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="GuiDanhGia" method="post" enctype="multipart/form-data">
+                <div class="modal-body p-4">
+                    <input type="hidden" name="maDonHang" id="dgMaDonHang" />
+                    <input type="hidden" name="maSanPham" id="dgMaSanPham" />
+                    <input type="hidden" name="soSao" id="dgSoSao" value="5" />
+
+                    <div class="mb-3 text-center">
+                        <div class="small text-muted mb-2">Chất lượng sản phẩm thế nào?</div>
+                        <div class="star-picker" id="starPicker">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <i class="fa-solid fa-star on" data-val="@i" onclick="chonSao(@i)"></i>
+                            }
+                        </div>
+                        <div id="dgNhanSao" class="small fw-semibold mt-1" style="color: #d97b54;">Tuyệt vời (5 sao)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Nhận xét của bạn <span class="text-danger">*</span></label>
+                        <textarea name="noiDung" class="form-control rounded-0" rows="3" required maxlength="1000" placeholder="Chia sẻ cảm nhận về chất liệu, màu sắc, đóng gói và giao hàng..."></textarea>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label small fw-semibold">Hình ảnh thực tế (tùy chọn)</label>
+                        <input type="file" name="anhDanhGia" id="dgAnhInput" class="form-control form-control-sm rounded-0" accept="image/*" onchange="xemTruocAnhDanhGia(this)" />
+                        <div id="dgPreviewWrap" class="mt-2 d-none">
+                            <img id="dgPreviewImg" src="#" alt="Xem trước" class="border" style="max-height: 110px; object-fit: cover; border-color: #eceae6 !important;" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top" style="background: #f8f7f5;">
+                    <button type="button" class="btn btn-outline-secondary rounded-0 px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-dark rounded-0 px-4 fw-semibold" style="font-size: 12.5px;">Gửi đánh giá</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const nhanSao = {
+            1: 'Rất tệ (1 sao)',
+            2: 'Không hài lòng (2 sao)',
+            3: 'Bình thường (3 sao)',
+            4: 'Hài lòng (4 sao)',
+            5: 'Tuyệt vời (5 sao)'
+        };
+
+        function chonSao(val) {
+            document.getElementById('dgSoSao').value = val;
+            document.getElementById('dgNhanSao').textContent = nhanSao[val] || '';
+            document.querySelectorAll('#starPicker i').forEach(el => {
+                el.classList.toggle('on', Number(el.dataset.val) <= val);
+            });
+        }
+
+        function xemTruocAnhDanhGia(input) {
+            const wrap = document.getElementById('dgPreviewWrap');
+            const img = document.getElementById('dgPreviewImg');
+            if (input.files && input.files[0]) {
+                img.src = URL.createObjectURL(input.files[0]);
+                wrap?.classList.remove('d-none');
+            } else {
+                wrap?.classList.add('d-none');
+            }
+        }
+
+        function moModalDanhGia(maDonHang, maSanPham, tenSanPham) {
+            document.getElementById('dgMaDonHang').value = maDonHang;
+            document.getElementById('dgMaSanPham').value = maSanPham;
+            document.getElementById('dgTenSanPham').textContent = tenSanPham;
+            const inp = document.getElementById('dgAnhInput');
+            if (inp) inp.value = '';
+            document.getElementById('dgPreviewWrap')?.classList.add('d-none');
+            chonSao(5);
+            new bootstrap.Modal(document.getElementById('modalDanhGia')).show();
+        }
+    </script>
+}

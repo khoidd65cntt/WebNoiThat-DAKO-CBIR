@@ -1,0 +1,261 @@
+﻿@model List<WebNoiThat.Models.CartItem>
+@{
+    ViewData["Title"] = "Thanh toán";
+    var nguoiDung = ViewBag.NguoiDung as WebNoiThat.Models.NguoiDung;
+    decimal tongTien = Model.Sum(x => x.ThanhTien);
+    int diemHienCo = nguoiDung?.DiemTichLuy ?? 0;
+    string hangThanhVien = ViewBag.HangThanhVien as string ?? "Thành viên";
+    decimal phanTramGiamHang = ViewBag.PhanTramGiamHang is decimal pt ? pt : 0m;
+    decimal giamHang = Math.Round(tongTien * (phanTramGiamHang / 100m), 0);
+}
+
+<section class="container-porto py-4 py-lg-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-dark">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-controller="GioHang" asp-action="Index" class="text-decoration-none text-dark">Giỏ hàng</a></li>
+            <li class="breadcrumb-item active">Thanh toán</li>
+        </ol>
+    </nav>
+
+    <div class="porto-section-title mt-0 pt-0 border-top-0">
+        <span>Thông tin giao hàng &amp; Xác nhận đơn hàng</span>
+    </div>
+
+    @if (TempData["CheckoutError"] != null)
+    {
+        <div class="alert alert-danger rounded-0 small mb-4">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>@TempData["CheckoutError"]
+        </div>
+    }
+
+    <form asp-action="DatHang" method="post">
+        <input type="hidden" name="maGiamGia" id="hiddenMaGiamGia" value="" />
+
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-7">
+                <div class="bg-white border p-4" style="border-color: #eceae6 !important;">
+                    <h6 class="fw-bold text-uppercase mb-3 pb-2 border-bottom" style="letter-spacing: 0.08em;">Thông tin người nhận</h6>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Họ và tên người nhận <span class="text-danger">*</span></label>
+                        <input type="text" name="tenNguoiNhan" class="form-control rounded-0" value="@(nguoiDung?.HoTen ?? "")" required placeholder="Nhập họ và tên" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Số điện thoại nhận hàng <span class="text-danger">*</span></label>
+                        <input type="tel" name="soDienThoaiNhan" class="form-control rounded-0" value="@(nguoiDung?.SoDienThoai ?? "")" required placeholder="Nhập số điện thoại" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                        <textarea name="diaChiGiaoHang" class="form-control rounded-0" rows="3" required placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố">@(nguoiDung?.DiaChi ?? "")</textarea>
+                    </div>
+
+                    <h6 class="fw-bold text-uppercase mb-3 pb-2 border-bottom" style="letter-spacing: 0.08em;">Phương thức thanh toán</h6>
+
+                    <div class="d-flex flex-column gap-3">
+                        <label class="p-3 border d-block m-0" style="background: #f8f7f5; border-color: #eceae6 !important; cursor: pointer;">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="radio" name="phuongThuc" id="ptCod" value="COD" checked />
+                                <span class="form-check-label small fw-semibold">
+                                    <i class="fa-solid fa-truck-fast me-2" style="color: #d97b54;"></i>Thanh toán khi nhận hàng (COD)
+                                </span>
+                                <div class="small text-muted mt-1">Kiểm tra sản phẩm nội thất nguyên vẹn trước khi thanh toán trực tiếp cho nhân viên giao hàng.</div>
+                            </div>
+                        </label>
+
+                        <label class="p-3 border d-block m-0" style="background: #f8f7f5; border-color: #eceae6 !important; cursor: pointer;">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="radio" name="phuongThuc" id="ptBank" value="BankQR" />
+                                <span class="form-check-label small fw-semibold">
+                                    <i class="fa-solid fa-qrcode me-2" style="color: #d97b54;"></i>Chuyển khoản ngân hàng (VietQR - Agribank)
+                                </span>
+                                <div class="small text-muted mt-1">Hiển thị mã VietQR 24/7 ở bước tiếp theo sau khi xác nhận đặt hàng.</div>
+                            </div>
+                        </label>
+
+                        <label class="p-3 border d-block m-0" style="background: #f8f7f5; border-color: #eceae6 !important; cursor: pointer;">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="radio" name="phuongThuc" id="ptMomo" value="MoMo" />
+                                <span class="form-check-label small fw-semibold">
+                                    <i class="fa-solid fa-wallet me-2" style="color: #a50064;"></i>Ví điện tử MoMo
+                                </span>
+                                <div class="small text-muted mt-1">Chuyển sang cổng quét mã thanh toán MoMo ở bước tiếp theo.</div>
+                            </div>
+                        </label>
+
+                        <label class="p-3 border d-block m-0" style="background: #f8f7f5; border-color: #eceae6 !important; cursor: pointer;">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="radio" name="phuongThuc" id="ptCard" value="VNPAY" />
+                                <span class="form-check-label small fw-semibold">
+                                    <i class="fa-regular fa-credit-card me-2" style="color: #005baa;"></i>Thẻ ATM nội địa / Visa / Mastercard (VNPAY)
+                                </span>
+                                <div class="small text-muted mt-1">Thanh toán qua cổng VNPAY-QR ở bước tiếp theo.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="bg-white border p-4" style="border-color: #eceae6 !important;">
+                    <h6 class="fw-bold text-uppercase mb-3 pb-2 border-bottom" style="letter-spacing: 0.08em;">Đơn hàng (@Model.Sum(x => x.SoLuong) sản phẩm)</h6>
+
+                    <div class="d-flex flex-column gap-3 mb-4">
+                        @foreach (var item in Model)
+                        {
+                            <div class="d-flex align-items-center justify-content-between gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="border d-flex align-items-center justify-content-center flex-shrink-0" style="width: 58px; height: 58px; background: #f8f7f5; padding: 4px;">
+                                        <img src="@item.AnhChinh" alt="@item.TenSanPham" style="max-width: 100%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply;" />
+                                    </div>
+                                    <div>
+                                        <div class="small fw-semibold text-dark">@item.TenSanPham</div>
+                                        <div class="text-muted" style="font-size: 12px;">@item.MauSac · @item.KichThuoc · x@(item.SoLuong)</div>
+                                    </div>
+                                </div>
+                                <div class="small fw-semibold text-nowrap">@item.ThanhTien.ToString("N0") đ</div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="border-top pt-3 mb-3">
+                        <label class="form-label small fw-semibold mb-2">Mã giảm giá / Voucher</label>
+                        <div class="input-group">
+                            <input type="text" id="inputMaGiamGia" class="form-control rounded-0 text-uppercase" placeholder="Nhập mã (VD: NOITHAT10, DAKOFREE)" />
+                            <button type="button" id="btnApDungMa" class="btn btn-dark rounded-0 px-3 small fw-semibold">Áp dụng</button>
+                        </div>
+                        <div id="thongBaoVoucher" class="small mt-1 d-none"></div>
+                    </div>
+
+                    <div class="p-3 border mb-3" style="background: #f8f7f5; border-color: #eceae6 !important;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" name="dungDiem" id="chkDungDiem" value="true" @(diemHienCo <= 0 ? "disabled" : "") onchange="capNhatTongTien()" />
+                                <label class="form-check-label small fw-semibold" for="chkDungDiem">
+                                    <i class="fa-solid fa-coins me-1" style="color: #d97b54;"></i>Dùng điểm tích lũy
+                                </label>
+                            </div>
+                            <span class="small fw-bold" style="color: #d97b54;">@diemHienCo điểm</span>
+                        </div>
+                        <div class="text-muted mt-1" style="font-size: 11.5px;">
+                            @if (diemHienCo > 0)
+                            {
+                                <span>Quy đổi tối đa <strong>@((diemHienCo * 1000).ToString("N0")) đ</strong> (1 điểm = 1.000đ).</span>
+                            }
+                            else
+                            {
+                                <span>Hoàn thành đơn hàng (100.000đ = 1 điểm) hoặc đánh giá sản phẩm (+5 điểm) để tích điểm.</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="border-top pt-3 mb-4">
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span class="text-muted">Tạm tính</span>
+                            <span>@tongTien.ToString("N0") đ</span>
+                        </div>
+                        @if (giamHang > 0)
+                        {
+                            <div class="d-flex justify-content-between small mb-2 text-success">
+                                <span>Ưu đãi hạng @hangThanhVien (-@phanTramGiamHang.ToString("0")%)</span>
+                                <span>-@giamHang.ToString("N0") đ</span>
+                            </div>
+                        }
+                        <div id="rowGiamVoucher" class="d-flex justify-content-between small mb-2 text-success d-none">
+                            <span>Giảm giá Voucher</span>
+                            <span id="lblGiamVoucher">-0 đ</span>
+                        </div>
+                        <div id="rowGiamDiem" class="d-flex justify-content-between small mb-2 text-success d-none">
+                            <span>Đổi điểm tích lũy</span>
+                            <span id="lblGiamDiem">-0 đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-3">
+                            <span class="text-muted">Vận chuyển</span>
+                            <span class="@(tongTien >= 5000000 ? "text-success fw-semibold" : "text-muted")">
+                                @(tongTien >= 5000000 ? "Miễn phí" : "Thỏa thuận")
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <span class="fw-bold text-uppercase" style="font-size: 13px;">Tổng thanh toán</span>
+                            <span id="lblTongThanhToan" class="fs-4 fw-bold" style="color: #d97b54;">@Math.Max(0, tongTien - giamHang).ToString("N0") đ</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 rounded-0 py-3 text-uppercase fw-semibold" style="font-size: 12.5px; letter-spacing: 0.08em;">
+                        <i class="fa-solid fa-check me-2"></i>Xác nhận đặt hàng
+                    </button>
+                    <a asp-action="Index" class="btn btn-link w-100 text-muted small text-decoration-none mt-2">
+                        &larr; Quay lại giỏ hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <script>
+        const tamTinh = @((long)tongTien);
+        const giamHang = @((long)giamHang);
+        const diemHienCo = @diemHienCo;
+        let giamVoucher = 0;
+
+        function fmtVnd(n) {
+            return new Intl.NumberFormat('vi-VN').format(Math.max(0, Math.round(n))) + ' đ';
+        }
+
+        function capNhatTongTien() {
+            const sauVoucher = Math.max(0, tamTinh - giamHang - giamVoucher);
+            const dungDiem = document.getElementById('chkDungDiem')?.checked === true;
+            let giamDiem = 0;
+
+            if (dungDiem && diemHienCo > 0) {
+                const diemToiDa = Math.floor(sauVoucher / 1000);
+                giamDiem = Math.min(diemHienCo, diemToiDa) * 1000;
+            }
+
+            const rowV = document.getElementById('rowGiamVoucher');
+            const rowD = document.getElementById('rowGiamDiem');
+            rowV?.classList.toggle('d-none', giamVoucher <= 0);
+            rowD?.classList.toggle('d-none', giamDiem <= 0);
+
+            document.getElementById('lblGiamVoucher').textContent = '-' + fmtVnd(giamVoucher);
+            document.getElementById('lblGiamDiem').textContent = '-' + fmtVnd(giamDiem);
+            document.getElementById('lblTongThanhToan').textContent = fmtVnd(Math.max(0, sauVoucher - giamDiem));
+        }
+
+        document.getElementById('btnApDungMa')?.addEventListener('click', async function () {
+            const inp = document.getElementById('inputMaGiamGia');
+            const tb = document.getElementById('thongBaoVoucher');
+            const code = (inp?.value || '').trim();
+
+            if (!code) {
+                giamVoucher = 0;
+                document.getElementById('hiddenMaGiamGia').value = '';
+                tb.className = 'small mt-1 d-none';
+                capNhatTongTien();
+                return;
+            }
+
+            const fd = new FormData();
+            fd.append('maGiamGia', code);
+
+            try {
+                const res = await fetch('/GioHang/KiemTraMaGiamGia', { method: 'POST', body: fd });
+                const rs = await res.json();
+                tb.textContent = rs.message;
+                tb.className = rs.success ? 'small mt-1 text-success fw-semibold' : 'small mt-1 text-danger fw-semibold';
+                giamVoucher = rs.success ? Number(rs.giamGia || 0) : 0;
+                document.getElementById('hiddenMaGiamGia').value = rs.success ? rs.maCode : '';
+                capNhatTongTien();
+            } catch {
+                tb.textContent = 'Không thể kiểm tra mã giảm giá lúc này.';
+                tb.className = 'small mt-1 text-danger';
+            }
+        });
+
+        capNhatTongTien();
+    </script>
+}

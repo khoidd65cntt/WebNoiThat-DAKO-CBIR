@@ -1,0 +1,19 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Đăng nhập - Nội Thất DAKO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/lamp-auth.css" asp-append-version="true" />
+</head>
+<body>
+    <div id="root" data-return-url="@ViewBag.ReturnUrl" data-oauth-error="@ViewBag.OAuthError"></div>
+    <script type="module" src="~/js/lamp-auth.js" asp-append-version="true"></script>
+</body>
+</html>
