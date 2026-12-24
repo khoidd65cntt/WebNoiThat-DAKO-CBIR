@@ -82,35 +82,23 @@ Hệ thống được phân rã thành **06 nhóm chức năng chính** gồm 18
 
 ### 4.2. Sơ đồ luồng dữ liệu (DFD)
 
-<details open>
-<summary><b>Hình 3.2 — DFD chức năng Tìm kiếm sản phẩm bằng hình ảnh (CBIR)</b></summary>
-<br/>
+#### Hình 3.2 — DFD chức năng Tìm kiếm sản phẩm bằng hình ảnh (CBIR)
 
 ![DFD Tìm kiếm sản phẩm bằng hình ảnh](docs/images/diagrams/dfd-cbir.png)
 
 - **Luồng chính:** Khách hàng tải ảnh truy vấn (`F1`) → kiểm tra định dạng `.jpg/.jpeg/.png/.webp` & dung lượng `≤ 10 MB` (`F2`) → `CbirService` trích xuất vector 1.320 chiều (`F3`) → so khớp Cosine với 115 vector nạp trong RAM từ `cbir-vectors.json` (`F4`) → gom nhóm theo `MaSanPham` lấy Top-K (`F5`) → truy vấn chi tiết từ SQL Server (`F6`) → hiển thị kết quả kèm `%` độ khớp (`F7`).
 
-</details>
-
-<details>
-<summary><b>Hình 3.3 — DFD chức năng Quản lý sản phẩm và đồng bộ hình ảnh (Admin)</b></summary>
-<br/>
+#### Hình 3.3 — DFD chức năng Quản lý sản phẩm và đồng bộ hình ảnh (Admin)
 
 ![DFD Quản lý sản phẩm và hình ảnh](docs/images/diagrams/dfd-admin-product.png)
 
 - **Luồng chính:** Quản trị viên nhập thông tin & ảnh sản phẩm (`F1`) → lưu tệp vào `wwwroot/uploads/products/` và ghi bảng `SanPham`, `HinhAnhSanPham` (`F2`, `F3`) → phát hiện ảnh mới/thay đổi qua `LastWriteTicks` chuyển sang `CbirService` (`F4`) → trích xuất vector 1.320 chiều chuẩn hóa L2 (`F5`) → cập nhật `cbir-vectors.json` (`F6`) và đánh dấu `DaTrichXuatVector = 1` (`F7`).
 
-</details>
-
-<details>
-<summary><b>Hình 3.4 — DFD chức năng Đặt hàng và Quản lý đơn hàng</b></summary>
-<br/>
+#### Hình 3.4 — DFD chức năng Đặt hàng và Quản lý đơn hàng
 
 ![DFD Đặt hàng và Quản lý đơn hàng](docs/images/diagrams/dfd-order.png)
 
 - **Luồng chính:** Khách hàng gửi giỏ hàng, địa chỉ, mã giảm giá & điểm thưởng (`F1`) → kiểm tra hạng thành viên, voucher và trừ `DiemTichLuy` (`F2`) → kiểm tra `HienThi` và trừ `SoLuongTon` (`F3`) → lưu `DonHang` & `ChiTietDonHang` đóng băng đơn giá (`F4`) → thông báo mã đơn `#DK-xxxx` & gửi email (`F5`). Quản trị viên duyệt/chuyển trạng thái đơn hàng (`F6`–`F8`).
-
-</details>
 
 ### 4.3. Kiến trúc tổng thể hệ thống
 
@@ -171,10 +159,6 @@ Module được cài đặt trực tiếp trong `Services/CbirService.cs` theo 2
 - **Ưu đãi 3 tầng nối tiếp:** Chiết khấu hạng thành viên (VIP `-5%` từ 30 triệu, Thân thiết `-3%` từ 10 triệu) → Mã giảm giá (`DAKOFREE`, `NOITHAT10`, `VIP20`) → Quy đổi điểm tích lũy (`1 điểm = 1.000đ`).
 - Xác thực tài khoản cục bộ (mã hóa mật khẩu) kết hợp đăng nhập **Google / Facebook OAuth 2.0**.
 
-<details>
-<summary><b>📸 Xem đầy đủ bộ ảnh giao diện Phân hệ Khách hàng (9 màn hình)</b></summary>
-<br/>
-
 <table>
   <tr>
     <td width="50%" align="center"><img src="docs/images/storefront/catalog.png" alt="Danh mục sản phẩm"/><br/><sub>Danh mục & Bộ lọc sản phẩm</sub></td>
@@ -197,8 +181,6 @@ Module được cài đặt trực tiếp trong `Services/CbirService.cs` theo 2
   </tr>
 </table>
 
-</details>
-
 ### 6.3. Phân hệ Quản trị (`Areas/Admin` — DAKO Admin)
 
 - **Tổng quan & Cảnh báo kho tức thì:** Thống kê doanh thu, lãi gộp `(DonGia - GiaNhap) × SoLuong`, đơn hàng, cảnh báo hàng sắp hết (`SoLuongTon ≤ 5`) và hàng tồn đọng (`≥ 20`).
@@ -216,13 +198,6 @@ Module được cài đặt trực tiếp trong `Services/CbirService.cs` theo 2
       <sub><b>Phân tích kinh doanh</b> & Biểu đồ doanh thu theo ngày</sub>
     </td>
   </tr>
-</table>
-
-<details>
-<summary><b>📸 Xem thêm 10 màn hình quản trị khác của DAKO Admin</b></summary>
-<br/>
-
-<table>
   <tr>
     <td width="50%" align="center"><img src="docs/images/admin/products.png" alt="Quản lý Sản phẩm"/><br/><sub>Quản lý Sản phẩm & Đồng bộ ảnh CBIR</sub></td>
     <td width="50%" align="center"><img src="docs/images/admin/categories.png" alt="Quản lý Danh mục"/><br/><sub>Quản lý Danh mục</sub></td>
@@ -244,8 +219,6 @@ Module được cài đặt trực tiếp trong `Services/CbirService.cs` theo 2
     <td width="50%" align="center"><img src="docs/images/admin/coupons.png" alt="Mã giảm giá"/><br/><sub>Mã giảm giá & Khuyến mãi</sub></td>
   </tr>
 </table>
-
-</details>
 
 ---
 
@@ -281,10 +254,6 @@ Module được cài đặt trực tiếp trong `Services/CbirService.cs` theo 2
 
 ### 7.4. Kết quả kiểm thử chức năng nghiệp vụ (`10/10 Đạt`)
 
-<details>
-<summary><b>Xem bảng chi tiết 10 kịch bản kiểm thử (TC01 – TC10)</b></summary>
-<br/>
-
 | Mã TC | Chức năng kiểm thử | Kết quả mong đợi | Trạng thái |
 | :---: | :--- | :--- | :---: |
 | `TC01` | Đăng ký & Đăng nhập tài khoản | Tạo tài khoản, mã hóa mật khẩu, hỗ trợ Google/Facebook OAuth, phân đúng quyền `KhachHang` | ✅ Đạt |
@@ -297,8 +266,6 @@ Module được cài đặt trực tiếp trong `Services/CbirService.cs` theo 2
 | `TC08` | Thêm sản phẩm & đồng bộ CBIR | Lưu ảnh `/uploads/products/`, ghi SQL, cập nhật `cbir-vectors.json` & `DaTrichXuatVector = 1` | ✅ Đạt |
 | `TC09` | Quản lý trạng thái đơn hàng | Chuyển `Chờ xác nhận → Đang giao hàng → Hoàn thành` & đồng bộ KPI Dashboard | ✅ Đạt |
 | `TC10` | Quản trị mở rộng Admin | Duyệt/phản hồi đánh giá, bật/tắt coupon, kéo thả Kanban, thêm lịch sự kiện ổn định | ✅ Đạt |
-
-</details>
 
 ---
 
