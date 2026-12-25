@@ -154,7 +154,7 @@ Module được cài đặt trực tiếp trong `Services/CbirService.cs` theo 2
 ### 6.2. Phân hệ Khách hàng (Storefront DAKO)
 
 - Duyệt sản phẩm theo **05 danh mục nội thất**, tìm kiếm từ khóa, lọc theo khoảng giá, sắp xếp và phân trang 12 sản phẩm/trang.
-- Xem chi tiết sản phẩm đa góc chụp, chọn biến thể màu sắc/kích thước, thêm vào yêu thích và gửi đánh giá kèm ảnh thực tế (chỉ mở cho đơn hàng đã **Hoàn thành**).
+- Xem chi tiết sản phẩm đa góc chụp, chọn biến thể màu sắc/kích thước, tham khảo **đánh giá công khai của người mua trước** (tổng điểm sao, lọc theo mức sao, bình luận, hình ảnh thực tế), thêm vào yêu thích và gửi đánh giá sau khi đơn hàng **Hoàn thành**.
 - Giỏ hàng kiểm tra ràng buộc tồn kho `SoLuongTon` theo thời gian thực; thanh toán **COD** hoặc **Chuyển khoản VietQR (Agribank)** kèm gửi email xác nhận đơn qua SMTP.
 - **Ưu đãi 3 tầng nối tiếp:** Chiết khấu hạng thành viên (VIP `-5%` từ 30 triệu, Thân thiết `-3%` từ 10 triệu) → Mã giảm giá (`DAKOFREE`, `NOITHAT10`, `VIP20`) → Quy đổi điểm tích lũy (`1 điểm = 1.000đ`).
 - Xác thực tài khoản cục bộ (mã hóa mật khẩu) kết hợp đăng nhập **Google / Facebook OAuth 2.0**.
@@ -162,22 +162,23 @@ Module được cài đặt trực tiếp trong `Services/CbirService.cs` theo 2
 <table>
   <tr>
     <td width="50%" align="center"><img src="docs/images/storefront/catalog.png" alt="Danh mục sản phẩm"/><br/><sub>Danh mục & Bộ lọc sản phẩm</sub></td>
-    <td width="50%" align="center"><img src="docs/images/storefront/product-detail.png" alt="Chi tiết sản phẩm"/><br/><sub>Chi tiết sản phẩm & chọn biến thể</sub></td>
+    <td width="50%" align="center"><img src="docs/images/storefront/product-detail.png" alt="Chi tiết sản phẩm"/><br/><sub>Chi tiết sản phẩm</sub></td>
   </tr>
   <tr>
+    <td width="50%" align="center"><img src="docs/images/storefront/product-reviews.png" alt="Đánh giá công khai sản phẩm"/><br/><sub>Đánh giá công khai chất lượng sản phẩm</sub></td>
     <td width="50%" align="center"><img src="docs/images/storefront/cart.png" alt="Giỏ hàng"/><br/><sub>Giỏ hàng</sub></td>
+  </tr>
+  <tr>
     <td width="50%" align="center"><img src="docs/images/storefront/checkout.png" alt="Thông tin đơn hàng"/><br/><sub>Thông tin giao hàng & áp dụng ưu đãi</sub></td>
-  </tr>
-  <tr>
     <td width="50%" align="center"><img src="docs/images/storefront/vietqr.png" alt="Thanh toán VietQR"/><br/><sub>Xác nhận thanh toán VietQR</sub></td>
+  </tr>
+  <tr>
     <td width="50%" align="center"><img src="docs/images/storefront/order-success.png" alt="Đặt hàng thành công"/><br/><sub>Đặt hàng thành công</sub></td>
-  </tr>
-  <tr>
     <td width="50%" align="center"><img src="docs/images/storefront/order-history.png" alt="Lịch sử đặt hàng"/><br/><sub>Lịch sử đặt hàng</sub></td>
-    <td width="50%" align="center"><img src="docs/images/storefront/my-reviews.png" alt="Đánh giá của tôi"/><br/><sub>Đánh giá của khách hàng</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/images/storefront/wishlist.png" width="55%" alt="Danh sách yêu thích"/><br/><sub>Danh sách sản phẩm yêu thích</sub></td>
+    <td width="50%" align="center"><img src="docs/images/storefront/my-reviews.png" alt="Đánh giá của tôi"/><br/><sub>Lịch sử đánh giá của khách hàng</sub></td>
+    <td width="50%" align="center"><img src="docs/images/storefront/wishlist.png" alt="Danh sách yêu thích"/><br/><sub>Danh sách sản phẩm yêu thích</sub></td>
   </tr>
 </table>
 
