@@ -165,7 +165,7 @@ Module được cài đặt trực tiếp trong `Services/CbirService.cs` theo 2
     <td width="50%" align="center"><img src="docs/images/storefront/product-detail.png" alt="Chi tiết sản phẩm"/><br/><sub>Chi tiết sản phẩm</sub></td>
   </tr>
   <tr>
-    <td width="50%" align="center"><img src="docs/images/storefront/product-reviews.png" alt="Đánh giá công khai sản phẩm"/><br/><sub>Đánh giá công khai chất lượng sản phẩm</sub></td>
+    <td width="50%" align="center"><img src="docs/images/storefront/product-reviews.png?v=2" alt="Đánh giá công khai sản phẩm"/><br/><sub>Đánh giá công khai chất lượng sản phẩm</sub></td>
     <td width="50%" align="center"><img src="docs/images/storefront/cart.png" alt="Giỏ hàng"/><br/><sub>Giỏ hàng</sub></td>
   </tr>
   <tr>
