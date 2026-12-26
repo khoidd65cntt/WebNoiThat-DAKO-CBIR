@@ -161,6 +161,10 @@ Module được cài đặt trực tiếp trong `Services/CbirService.cs` theo 2
 
 <table>
   <tr>
+    <td width="50%" align="center"><img src="docs/images/storefront/login.png" alt="Đăng nhập tài khoản"/><br/><sub>Đăng nhập tài khoản (cục bộ & Google/Facebook OAuth)</sub></td>
+    <td width="50%" align="center"><img src="docs/images/storefront/register.png" alt="Đăng ký tài khoản"/><br/><sub>Đăng ký tài khoản khách hàng mới</sub></td>
+  </tr>
+  <tr>
     <td width="50%" align="center"><img src="docs/images/storefront/catalog.png" alt="Danh mục sản phẩm"/><br/><sub>Danh mục & Bộ lọc sản phẩm</sub></td>
     <td width="50%" align="center"><img src="docs/images/storefront/product-detail.png" alt="Chi tiết sản phẩm"/><br/><sub>Chi tiết sản phẩm</sub></td>
   </tr>
